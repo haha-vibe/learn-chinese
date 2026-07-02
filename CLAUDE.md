@@ -45,11 +45,23 @@ must be separate); registration lives inline in each page's `<head>`.
 
 ## Offline & auto-update (`sw.js`)
 
-- **Network-first.** Each same-origin GET goes to the network first and refreshes
-  the cache; the cache is served only when the network fails (offline). So a
-  reload always shows the latest content. `CORE_ASSETS` is precached on install
-  for first-load offline support. **Bump `CACHE` on every deploy** — it both
-  drops stale caches and is what signals a code update to open tabs.
+- **Network-first, with an anti-hang timeout.** Each same-origin GET goes to the
+  network first and refreshes the cache; the cache is served when the network
+  fails. So a reload always shows the latest content. `CORE_ASSETS` is precached
+  on install for first-load offline support. **Minimize `CACHE` bumps: bump
+  only when `sw.js` itself changes**, and at most once per working set — never
+  per edit. A bump drops stale caches and is what signals a code update to open
+  tabs; data-only JSON/HTML changes are already covered by the ETag check below
+  and need no bump. When iterating on `sw.js` across several uncommitted edits,
+  collapse them into a single bump relative to the last *committed* version
+  (intermediate bumps in the same diff are pure noise). The network fetch is raced against a **6 s timeout,
+  armed only when a cached fallback exists** — this works around a real
+  WebKit/Safari bug where a post-sleep/wake `fetch()` from a SW hangs forever
+  (neither resolves nor rejects), which used to leave the page blank with
+  reloads stuck. On a cache miss (first visit) the timeout is *not* armed:
+  aborting with nothing to fall back to would only break slow connections.
+  `poems.html`'s `loadData()` fires all its fetches in parallel for the same
+  reason — sequential awaits would stack that 6 s timeout per stage.
 - **Two update prompts → one banner.** A long-open tab won't otherwise notice a
   deploy, so each page, on a 30-min timer + on tab-focus, does two checks:
   1. `reg.update()` — the browser byte-compares `sw.js`; a changed worker installs
@@ -57,9 +69,14 @@ must be separate); registration lives inline in each page's `<head>`.
      version"** banner.
   2. `postMessage({type:'CHECK_UPDATES'})` — the SW diffs each cached `CORE_ASSET`
      against the server by **`ETag`/`Last-Modified`** (read-only; `HEAD` requests)
-     and, if any changed, posts `DATA_CHANGED`, surfacing a **"content updated"**
-     banner. The cache is the single source of truth for "what the user has," so
-     no page-side version bookkeeping.
+     and posts `DATA_CHANGED` with `{url, tag}` pairs. The SW is **stateless**
+     (an idle SW is routinely killed, wiping any in-memory dedup); the *page*
+     dedups against `localStorage["sw-notified-tags"]` and only shows the
+     **"content updated"** banner for tags it hasn't surfaced before — this is
+     what stops the same unresolved change from re-prompting on every check.
+     Both `sw.js` and the pages log `[sw]`/`[page]`-prefixed diagnostics for
+     this whole flow (SW logs: DevTools → Application → Service Workers →
+     inspect).
 - **Reload button** always activates a waiting worker first (`SKIP_WAITING` →
   `controllerchange` → reload) if one exists, else a plain reload — so one click
   picks up a data change, a code change, or both at once. A `controllerchange`
@@ -72,7 +89,22 @@ must be separate); registration lives inline in each page's `<head>`.
 
 ## Data model
 
-All learner state lives in the browser.
+All learner state lives in the browser — which means the browser can also
+destroy it (Safari's ITP wipes all script-writable storage after ~7 days of
+Safari use without visiting the site; quota pressure can evict too). Two
+defenses, both added deliberately and worth preserving:
+
+- **`navigator.storage.persist()`** is requested on load by both apps (logged
+  as `[page] storage.persist() -> …`). Browsers may decline; it reduces but
+  does not eliminate eviction risk.
+- **Manual export/import backup** is the only reliable protection:
+  `learnchinese.html` has a 進度備份 匯出/匯入 row on the setup screen
+  (downloads `renhanzi-progress-YYYY-MM-DD.json`, schema
+  `{app:"renhanzi-progress", version, exportedAt, students}`; import replaces
+  same-named students after a confirm listing clashes). `poems.html` has 💾/📥
+  buttons in the header (schema `{app:"poems-read", version, exportedAt,
+  viewed}`; import is a union merge). Both validate the `app` field and reject
+  foreign files.
 
 - **`localStorage["students"]`** — `{ "<name>": { stats, mastery, progress } }`
   - `stats[simp] = [seen, wrong]` — used for 弱字 ordering (weak-first sort).

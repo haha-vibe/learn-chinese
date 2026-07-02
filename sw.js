@@ -14,7 +14,7 @@
  *
  * Bump CACHE when you want to force-drop old caches.
  */
-const CACHE = 'learn-chinese-v10';
+const CACHE = 'learn-chinese-v11';
 const CORE_ASSETS = [
   './learnchinese.html',
   './poems.html',
@@ -30,6 +30,22 @@ const CORE_ASSETS = [
   './poems/categories.json',
   './poems/rhetoric.json',
 ];
+
+// fetch() with a hard timeout. Works around a real WebKit/Safari bug: after
+// macOS sleeps and wakes, a fetch() issued from a service worker can hang
+// forever — neither resolving nor rejecting — because Safari's network stack
+// doesn't cleanly recover in-flight requests across the sleep boundary. Plain
+// network-first (below) has no defense against that: the fetch handler's
+// catch only runs on an actual rejection, so a hang blocks page load
+// indefinitely with no fallback, which is exactly "blank page, reload also
+// hangs." Racing against a timeout turns a hang into an ordinary abort, which
+// IS a rejection, so it falls through to the cache like any offline failure.
+const FETCH_TIMEOUT_MS = 6000;
+function fetchWithTimeout(input, init) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+  return fetch(input, { ...init, signal: controller.signal }).finally(() => clearTimeout(timer));
+}
 
 self.addEventListener('install', (e) => {
   console.log('[sw] install', CACHE);
@@ -71,7 +87,7 @@ async function checkCoreUpdates() {
       const cached = await cache.match(url);
       const oldTag = tagOf(cached);
       if (!oldTag) { console.log('[sw]  ', url, '-> no cached tag (not yet cached / no validator), skipping'); return; }
-      const head = await fetch(url, { method: 'HEAD', cache: 'no-store' });
+      const head = await fetchWithTimeout(url, { method: 'HEAD', cache: 'no-store' });
       if (!head || !head.ok) { console.log('[sw]  ', url, '-> HEAD failed, status', head && head.status); return; }
       const newTag = tagOf(head);
       console.log('[sw]  ', url, { oldTag, newTag });
@@ -104,14 +120,22 @@ self.addEventListener('fetch', (e) => {
 
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
+    const cached = await cache.match(req);
+    const t0 = Date.now();
     try {
       // Network-first: fetch fresh, and refresh the cache when it succeeds.
-      const res = await fetch(req);
+      // The anti-hang timeout (see fetchWithTimeout) is applied ONLY when a
+      // cached fallback exists: on a cache miss (e.g. first-ever visit over a
+      // slow connection) aborting early gains nothing — there is nothing to
+      // fall back to — and would break genuinely slow networks.
+      console.log('[sw] fetch: trying network for', req.url, cached ? '(cached fallback available, timeout armed)' : '(no cached copy, no timeout)');
+      const res = cached ? await fetchWithTimeout(req) : await fetch(req);
+      console.log('[sw] fetch: network responded for', req.url, 'in', Date.now() - t0, 'ms, ok =', res && res.ok);
       if (res && res.ok) cache.put(req, res.clone());
       return res;
-    } catch (_) {
-      // Offline / network error: fall back to the last cached copy.
-      const cached = await cache.match(req);
+    } catch (err) {
+      // Offline / network error / timed-out: fall back to the cached copy.
+      console.log('[sw] fetch: network failed/timed-out for', req.url, 'after', Date.now() - t0, 'ms:', err && err.name, err && err.message, '-> cache', cached ? 'HIT' : 'MISS');
       return cached || Response.error();
     }
   })());

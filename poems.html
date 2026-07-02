@@ -345,15 +345,17 @@ function setData(grades,media,cats,rhet){
 /* ============================ load ============================ */
 async function loadData(){
   try{
-    const arr=await Promise.all([1,2,3,4,5,6].map(g=>
+    // All fetches fire in parallel. Sequential awaits here would stack the
+    // service worker's per-request network timeout (poor network / post-sleep
+    // recovery): 4 stages × 6s ≈ 24s of blank page instead of one 6s wait.
+    const gradesP=Promise.all([1,2,3,4,5,6].map(g=>
       fetch("poems/poems-g"+g+".json",{cache:"reload"}).then(r=>{if(!r.ok)throw new Error("http "+r.status);return r.json();})
     ));
-    let media={};
-    try{ const mr=await fetch("poems/poems-media.json",{cache:"reload"}); if(mr.ok) media=await mr.json(); }catch(e){}
-    let cats=[];
-    try{ const cr=await fetch("poems/categories.json",{cache:"reload"}); if(cr.ok){ const cj=await cr.json(); cats=cj.categories||[]; } }catch(e){}
-    let rhet=[];
-    try{ const rr=await fetch("poems/rhetoric.json",{cache:"reload"}); if(rr.ok){ const rj=await rr.json(); rhet=rj.devices||[]; } }catch(e){}
+    const mediaP=fetch("poems/poems-media.json",{cache:"reload"}).then(r=>r.ok?r.json():{}).catch(()=>({}));
+    const catsP=fetch("poems/categories.json",{cache:"reload"}).then(r=>r.ok?r.json():null).then(j=>(j&&j.categories)||[]).catch(()=>[]);
+    const rhetP=fetch("poems/rhetoric.json",{cache:"reload"}).then(r=>r.ok?r.json():null).then(j=>(j&&j.devices)||[]).catch(()=>[]);
+    const arr=await gradesP;
+    const media=await mediaP, cats=await catsP, rhet=await rhetP;
     const grades=arr.map(d=>({grade:d.meta.grade, poems:d.poems}));
     setData(grades,media,cats,rhet); cacheData(grades,media,cats,rhet); return true;
   }catch(e){
@@ -485,7 +487,38 @@ function buildHead(){
   head.appendChild(el("span","overall",`已读 ${seen} / ${total}`));
   const rb=el("button","btn"); rb.textContent="↻ 刷新"; rb.title="清除本地缓存并重新载入数据"; rb.style.cssText="padding:4px 11px;font-size:12px";
   rb.onclick=resetData; head.appendChild(rb);
+  const eb=el("button","btn"); eb.textContent="💾"; eb.title="导出已读记录备份（浏览器可能在长期未使用后清除本地记录）"; eb.style.cssText="padding:4px 9px;font-size:12px";
+  eb.onclick=exportReadBackup; head.appendChild(eb);
+  const ib=el("button","btn"); ib.textContent="📥"; ib.title="导入已读记录备份"; ib.style.cssText="padding:4px 9px;font-size:12px";
+  const fi=document.createElement("input"); fi.type="file"; fi.accept=".json,application/json"; fi.style.display="none";
+  fi.onchange=e=>importReadBackup(e);
+  ib.onclick=()=>fi.click(); head.appendChild(ib); head.appendChild(fi);
   return head;
+}
+
+/* ============ 已读记录备份：localStorage 是唯一存放处，浏览器（尤其 Safari
+   的 7 天未使用清除策略）可能将其抹除；导出文件是唯一可靠的备份。 ============ */
+function exportReadBackup(){
+  const payload={app:"poems-read", version:1, exportedAt:new Date().toISOString(), viewed:[...viewed]};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="poems-read-"+new Date().toISOString().slice(0,10)+".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+async function importReadBackup(e){
+  const f=e.target.files&&e.target.files[0];
+  e.target.value="";
+  if(!f) return;
+  let j;
+  try{ j=JSON.parse(await f.text()); }catch(_){ alert("文件不是有效的 JSON"); return; }
+  if(!j||j.app!=="poems-read"||!Array.isArray(j.viewed)){ alert("不是本应用的已读记录备份文件"); return; }
+  const before=viewed.size;
+  for(const id of j.viewed) if(typeof id==="string") viewed.add(id);
+  saveViewed();
+  alert(`已导入：新增 ${viewed.size-before} 条，共 ${viewed.size} 条已读记录`);
+  renderIndex();
 }
 
 /* ============================ search (text + voice) ============================ */
@@ -860,6 +893,11 @@ function renderCreditsFooter(){
     cs.appendChild(el("p","hint","音视频由外部网站（YouTube 等）提供，版权归原作者所有；本应用仅作链接引用，不存储或分发其内容。"));
     root.appendChild(cs);
   }
+  {
+    const ps=el("p","hint"); ps.id="persistStatus";
+    ps.textContent=persistStatusText();
+    root.appendChild(ps);
+  }
   const ft=el("footer","footer");
   ft.innerHTML='古诗原文 · Poem texts<br>原文选自小学语文统编教材；古诗词均为公有领域作品（public domain）。<br><br>'+
     '注释、拼音、连读变调与译文，以及应用程序代码 © 2026 <a href="https://github.com/haha-vibe" target="_blank" rel="noopener">haha-vibe</a>，'+
@@ -1232,7 +1270,31 @@ window.addEventListener("scroll",hideTip,true);
 window.addEventListener("hashchange",hideTip);
 
 /* ============================ boot ============================ */
+// null = 未知（API 不可用或尚未回覆）；true/false = 浏览器是否已允许持久存储
+let storagePersisted=null;
+function persistStatusText(){
+  if(storagePersisted===true)  return "🔒 本浏览器已允许持久存储，可降低本地记录被自动清除的概率；仍建议用 💾 定期导出备份（Safari 请常访问或加入主屏幕）。";
+  if(storagePersisted===false) return "⚠️ 浏览器未允许持久存储：长期不使用时本地记录可能被自动清除，请用 💾 定期导出备份。";
+  return "";
+}
+function updatePersistStatus(){
+  const ps=document.getElementById("persistStatus");
+  if(ps) ps.textContent=persistStatusText();
+}
 (async function(){
+  // 请求浏览器将本站存储标记为“持久”，降低 localStorage（已读记录）与缓存
+  // 被自动清除的概率。浏览器可拒绝（Safari 按自身条件决定），因此 💾 导出
+  // 备份仍是唯一可靠保障。结果显示在页脚（#persistStatus）。
+  if(navigator.storage&&navigator.storage.persist){
+    navigator.storage.persisted().then(already=>{
+      if(already){ storagePersisted=true; console.log("[page] storage already persistent"); updatePersistStatus(); return; }
+      navigator.storage.persist().then(granted=>{
+        storagePersisted=granted;
+        console.log("[page] storage.persist() ->",granted?"granted":"denied");
+        updatePersistStatus();
+      });
+    }).catch(()=>{});
+  }
   applyPinyinClass();
   const ok=await loadData();
   if(!ok){ renderImport(); return; }

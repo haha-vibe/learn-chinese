@@ -363,6 +363,15 @@
       </span>
     </div>
 
+    <div class="setup-dict">
+      💾 進度備份：
+      <button onclick="exportProgress()" style="font-size:13px;padding:4px 10px;">匯出</button>
+      <button onclick="document.getElementById('progressFile').click()" style="font-size:13px;padding:4px 10px;">匯入</button>
+      <input type="file" id="progressFile" accept=".json,application/json" style="display:none" onchange="onProgressFileSelected(event)">
+      <span id="backupStatus" style="font-size:13px;color:#888;margin-left:6px;"></span>
+      <small id="persistHint" style="color:#888;display:block;margin-top:3px;">學習進度只存在此瀏覽器內，瀏覽器可能在長期未使用後自動清除；請定期匯出備份。</small>
+    </div>
+
     <button id="startBtn" onclick="start()">開　始</button>
   </div>
 </div>
@@ -3492,6 +3501,55 @@ function saveStudents(all) {
 function studentRec(name) {
   return loadStudents()[name] || { stats: {}, mastery: {} };
 }
+
+// ===== 進度備份（匯出／匯入）=====
+// localStorage 是唯一儲存位置，瀏覽器（尤其 Safari 的 7 天未使用清除政策）
+// 可能將其抹除；匯出檔是唯一可靠的異地備份。
+function _backupStatus(msg, ok) {
+  const el = document.getElementById('backupStatus');
+  if (el) { el.textContent = msg; el.style.color = ok ? '#2f9e44' : '#c0392b'; }
+}
+function exportProgress() {
+  const students = loadStudents();
+  const names = Object.keys(students);
+  if (!names.length) { _backupStatus('尚無進度可匯出', false); return; }
+  const payload = { app: 'renhanzi-progress', version: 1, exportedAt: new Date().toISOString(), students };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'renhanzi-progress-' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  _backupStatus('已匯出（' + names.join('、') + '）', true);
+}
+async function onProgressFileSelected(e) {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = '';                       // 允許重複選同一檔
+  if (!f) return;
+  let j;
+  try { j = JSON.parse(await f.text()); }
+  catch (_) { _backupStatus('檔案不是有效的 JSON', false); return; }
+  if (!j || j.app !== 'renhanzi-progress' || !j.students || typeof j.students !== 'object') {
+    _backupStatus('不是認漢字的進度備份檔', false); return;
+  }
+  const incoming = Object.keys(j.students);
+  if (!incoming.length) { _backupStatus('備份檔內沒有學生資料', false); return; }
+  const existing = loadStudents();
+  const clashes = incoming.filter(n => existing[n]);
+  const msg = '將匯入 ' + incoming.length + ' 位學生（' + incoming.join('、') + '）。'
+    + (clashes.length ? '\n以下學生的現有進度將被備份檔取代：' + clashes.join('、') : '')
+    + '\n（備份檔匯出於 ' + (j.exportedAt || '未知時間') + '）\n確定匯入？';
+  if (!confirm(msg)) { _backupStatus('已取消匯入', false); return; }
+  for (const n of incoming) {
+    const s = j.students[n] || {};
+    existing[n] = { stats: s.stats || {}, mastery: s.mastery || {}, progress: s.progress || {} };
+    if (!s.progress) delete existing[n].progress;
+  }
+  saveStudents(existing);
+  refreshStudentList();
+  renderStudentProgress(document.getElementById('studentId').value);
+  _backupStatus('已匯入 ' + incoming.length + ' 位學生', true);
+}
 function ensureStudent(name) {
   const all = loadStudents();
   if (!all[name]) { all[name] = { stats: {}, mastery: {} }; saveStudents(all); }
@@ -5098,6 +5156,29 @@ function submitQuiz() {
 initDB();
 refreshStudentList();   // populate known-student dropdown
 renderStudentProgress(document.getElementById('studentId').value);
+
+// 要求瀏覽器將本站儲存標記為「持久」，降低 localStorage（學生進度）、
+// IndexedDB（字典）與快取被自動清除的機率。並非所有瀏覽器都會同意
+// （Safari 依自身條件決定），因此匯出備份仍是唯一可靠保障。
+// 結果會顯示在設定頁「進度備份」列的提示文字（#persistHint）。
+function updatePersistHint(persisted) {
+  const el = document.getElementById('persistHint');
+  if (!el) return;
+  if (persisted) {
+    el.textContent = '🔒 本瀏覽器已允許持久儲存，進度不易被自動清除；仍建議偶爾匯出備份（換電腦／重灌時可還原）。';
+  } else {
+    el.textContent = '⚠️ 瀏覽器未允許持久儲存：長期未使用時進度可能被自動清除，請務必定期匯出備份。';
+  }
+}
+if (navigator.storage && navigator.storage.persist) {
+  navigator.storage.persisted().then(function (already) {
+    if (already) { console.log('[page] storage already persistent'); updatePersistHint(true); return; }
+    navigator.storage.persist().then(function (granted) {
+      console.log('[page] storage.persist() ->', granted ? 'granted' : 'denied');
+      updatePersistHint(granted);
+    });
+  }).catch(function () {});
+}
 
 
 </script>
