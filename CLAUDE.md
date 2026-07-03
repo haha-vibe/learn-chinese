@@ -102,9 +102,10 @@ defenses, both added deliberately and worth preserving:
   (downloads `renhanzi-progress-YYYY-MM-DD.json`, schema
   `{app:"renhanzi-progress", version, exportedAt, students}`; import replaces
   same-named students after a confirm listing clashes). `poems.html` has 💾/📥
-  buttons in the header (schema `{app:"poems-read", version, exportedAt,
-  viewed}`; import is a union merge). Both validate the `app` field and reject
-  foreign files.
+  buttons in the header (schema v2 `{app:"poems-read", version, exportedAt,
+  viewed, games}` — `games` is the poem-game star/stamp progress; import is a
+  union merge, v1 files without `games` still accepted). Both validate the
+  `app` field and reject foreign files.
 
 - **`localStorage["students"]`** — `{ "<name>": { stats, mastery, progress } }`
   - `stats[simp] = [seen, wrong]` — used for 弱字 ordering (weak-first sort).
@@ -236,6 +237,74 @@ for editing here, `←` is the in-field "go back" shortcut.
 | `poems/fetch-playlist-videos.py` | Syncs `poems-media.json` video links from credited YouTube playlists. Requires `yt-dlp` and `zhconv` on PATH / installed. |
 | `poems/playlist-cache/<ID>.html` | Browser-exported playlist HTML used as fallback when yt-dlp cannot enumerate all items (e.g. members-only content). |
 | `poems/playlist-cache/<ALBUM_ID>.xml` | Cached podcast RSS feed for a ximalaya audio album credited in `poems-media.json` (e.g. `224846.xml` for 白云出岫's 《小学生必背古诗词》) — a local snapshot of the feed's per-episode `<enclosure>` URLs, kept alongside the YouTube playlist caches above. |
+| `poems/games/DESIGN.md` | Overall design of the poem-game plug-in system + per-game designs. Read this before adding or changing a game. |
+| `poems/games/manifest.js` | Game catalog (`PoemGames.define`) — id/icon/name/desc per game — plus the 进化伙伴 companion data (`PoemGames.defineCompanion`: `lineage`/`evoStep`/`iconBase`/`cheers`/`worries`). Fetched **eagerly at boot** (unlike per-game files), since the companion chip renders on every page view. |
+| `poems/games/puzzle.js` | 🧩 补全诗句 fill-in puzzle (game #1), self-contained (own CSS + WebAudio sounds). |
+| `poems/twemoji/<codepoint>.svg` | Self-hosted [Twemoji](https://github.com/jdecked/twemoji) icon assets (~40 files) for the 进化伙伴 evolving companion — see below. CC BY 4.0, credited in the page footer. |
+
+### Poem games (`poems/games/`)
+
+Learning games launched from the 🎮 button in the poem view. A deliberate
+exception to the single-file rule (like `sw.js`): each game is a
+**classic-script plug-in** (`poems/games/<id>.js`) loaded on demand by a small
+host layer in `poems.html` (`window.PoemGames` registry, `#game/<gameId>/<poemId>`
+route, chooser modal). Classic scripts — not ES modules, not a fetched JSON
+manifest — so games also work on `file://`. Conventions: games inject their own
+prefixed CSS, synthesize sounds with WebAudio (no `media-src` CSP changes),
+must not leak answers (no `data-tip`, no pinyin of unfilled slots, no
+auto-play readings — the host stops all media on game entry; TTS/recordings
+only for *already-solved* text via `ctx.speak`/`ctx.playPoemAudio`), and
+return `{destroy()}` from `create(ctx)` for cleanup. Wins are reported via
+`ctx.recordWin(stars)` → host-owned `localStorage["poems.games.v1"]`, which
+drives ⭐ badges on index cards, the **印章 stamp-collection** index view, and
+the **进化伙伴 evolving companion** (a creature that levels up through a
+40-stage power ladder — 细菌 → … → 麒麟 → 龙 — one form per 5 total ⭐; header
+chip + panel in 印章 view + a full-screen evolution overlay on crossing a
+threshold). The panel's full 40-stage strip is **hidden by default**
+(`compStripOpen`, reset to closed on every page load) — only the current
+stage's big icon/name/progress card shows; clicking that card expands the
+strip (caret hint toggles 查看全部/收起), mirroring the click-to-expand
+progress charts in `learnchinese.html`. The companion also **tags along
+in-game** (host-owned top-right widget, `ctx.companion`): it introduces the
+current game on entry (manifest icon+name+desc — game icons stay off the
+poem-card title, where they crowded the heading); games signal
+`cheer()`/`worry()` and can opt into the **feed-a-⭐ hint** via `onHint(fn)` —
+1 ⭐ buys one hint, charged by the host only when `fn` returns true. Spending
+is tracked as a reserved `_spent` number inside the games store; evolution
+runs on **net stars** (earned − spent) and feeding is capped at the surplus
+above the current form's threshold, so the companion never de-evolves. All of
+it derives from the stars store and rides the 💾 backup (schema v2; `_spent`
+merges by max on import). In the puzzle, tapping any slot showing a 汉字
+speaks it (pool tiles stay silent — that would leak readings); full details
+in `DESIGN.md`. Adding a game: new JS file +
+`manifest.js` entry + `CORE_ASSETS` line in `sw.js`. Full plug-in contract and
+per-game designs live in [`poems/games/DESIGN.md`](poems/games/DESIGN.md).
+
+**进化伙伴 lineage design.** The 40-stage `LINEAGE` array (plus `EVO_STEP`,
+`CG_CHEERS`/`CG_WORRIES`) lives in `poems/games/manifest.js` (search
+`defineCompanion`), grouped with the game catalog — `poems.html` only holds a
+1-stage fallback (search `let LINEAGE=`) used if that file fails to load. It
+is deliberately **not** strict biology — stages are popular, recognizable
+animals/plants ordered by
+size/power within their own group (microbe → sea life → fish → amphibian →
+reptile → dinosaur → bird → mammal → myth) so each "upgrade" reads as obvious
+to a child with no science background (an earlier version used the real
+evolutionary tree; it was replaced because most stages — 领鞭毛虫, 提塔利克鱼,
+古菌 — meant nothing to a kid). Each entry is a flat `{tw, e, zh, en, fact}`
+object with nothing else depending on its content, so the mapping is meant to
+be retuned freely — reorder, rename, or swap animals without touching any
+other code. `tw` is a Twemoji codepoint filename (e.g. `1f9a0` for 🦠) served
+from `poems/twemoji/<tw>.svg`; `e` is kept only as the native-emoji `alt`-text
+fallback. Icons render as `<img>` via the `evoImg()` helper rather than
+plain emoji text, so they look identical and crisp across every platform at a
+large size — the system emoji font varied wildly and rendered small. When
+adding a new stage: pick an emoji, resolve its Twemoji codepoint (e.g. via the
+`@twemoji/parser` npm package — don't hand-derive hex from memory, variation
+selectors/ZWJ sequences make that error-prone), copy the matching SVG from
+`@twemoji/svg` into `poems/twemoji/`, and add the `CORE_ASSETS` line in
+`sw.js`. Twemoji graphics are © Twitter, Inc and contributors, CC BY 4.0 —
+attribution lives in the page's overall credits footer (`renderCreditsFooter`),
+not duplicated per-panel.
 
 ### `_credits` structure
 

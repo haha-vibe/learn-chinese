@@ -288,6 +288,86 @@
   .cmp-card .cmp-text{font-family:"Kaiti SC","STKaiti","KaiTi","楷体",serif;font-size:16px;line-height:1.75}
   .cmp-card .seen{position:absolute;top:6px;right:9px;color:var(--good);font-size:12px;opacity:0}
   .cmp-card.viewed .seen{opacity:1}
+  /* game progress: star badge on index cards + stamp (印章) collection view */
+  .pcard .gstars{position:absolute;bottom:8px;right:10px;font-size:10.5px;letter-spacing:-2px;pointer-events:none}
+  .stamp-sub{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+  .stamp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:16px 8px;margin:8px 0 22px}
+  .stamp{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer}
+  .stamp .simg{width:84px;height:84px;border-radius:14px;display:flex;align-items:center;justify-content:center;border:2px dashed var(--line);color:#cec5b2;background:var(--card);transition:transform .15s}
+  .stamp.won .simg{background:#c8382e;border:2px solid #a52a20;color:#fff;box-shadow:var(--shadow)}
+  .stamp:hover .simg{transform:rotate(-4deg) scale(1.05)}
+  .stamp .stxt{font-family:"Kaiti SC","STKaiti","KaiTi","楷体",serif;writing-mode:vertical-rl;letter-spacing:2px;font-size:17px;font-weight:700;line-height:1.15;max-height:72px;overflow:hidden}
+  .stamp .sstars{font-size:11px;letter-spacing:-1px;color:var(--muted);min-height:1.2em}
+  /* evolving companion (进化伙伴) — one form per 5 stars, bacteria→dragon.
+     Icons are self-hosted Twemoji SVGs (see evoImg() in JS), sized bigger and
+     crisper than the old system-emoji-font rendering. */
+  .compchip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 11px;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;box-shadow:var(--shadow)}
+  .compchip:hover{border-color:var(--ring)}
+  .compchip .ce{width:20px;height:20px;display:block}
+  .comp-panel{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px 18px;margin:2px 0 16px}
+  .comp-top{display:flex;align-items:center;gap:16px;cursor:pointer;border-radius:10px;transition:background .15s}
+  .comp-top:hover{background:rgba(0,0,0,.03)}
+  .comp-caret{color:var(--accent2);font-size:12px;margin-top:6px;cursor:pointer}
+  .comp-caret.open{color:var(--accent)}
+  .comp-emoji{width:76px;height:76px;flex:0 0 auto}
+  .comp-info{flex:1 1 auto;min-width:0}
+  .comp-name{font-family:"Kaiti SC","STKaiti","KaiTi","楷体",serif;font-size:21px;font-weight:700}
+  .comp-name .cen{font-family:system-ui,sans-serif;font-size:12px;font-weight:400;color:var(--muted);margin-left:6px}
+  .comp-lvl{color:var(--muted);font-size:12.5px;margin:1px 0 7px}
+  .comp-prog{height:9px;background:var(--line);border-radius:999px;overflow:hidden;max-width:340px}
+  .comp-prog>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7bbf6a,#2f9e44);transition:width .5s ease}
+  .comp-cap{color:var(--accent2);font-size:12.5px;margin:7px 0 0}
+  .comp-strip{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 4px;margin-top:10px;border-top:1px dashed var(--line)}
+  .comp-step{flex:0 0 auto;text-align:center;width:40px}
+  .comp-step .se{width:30px;height:30px;display:block;margin:0 auto}
+  .comp-step.locked .se{filter:grayscale(1);opacity:.32}
+  .comp-step.cur{transform:scale(1.18)}
+  .comp-step.cur .se{filter:none;opacity:1}
+  .comp-step .sn{font-size:9px;color:var(--muted);line-height:1.1;margin-top:2px;height:2.4em;overflow:hidden}
+  .comp-step.cur .sn{color:var(--accent);font-weight:700}
+  /* in-game companion buddy (top-right during games, below the toolbar row) */
+  .cg-wrap{position:fixed;right:12px;top:70px;z-index:120;display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none}
+  .cg-img{width:104px;height:104px;display:block;cursor:pointer;pointer-events:auto;filter:drop-shadow(0 2px 5px rgba(0,0,0,.2))}
+  .cg-feed{pointer-events:auto;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer;box-shadow:var(--shadow);white-space:nowrap}
+  .cg-feed:hover{border-color:var(--ring)}
+  .cg-feed.dim{opacity:.55}
+  .cg-bubble{pointer-events:none;position:absolute;top:6px;right:calc(100% + 8px);background:#403627;color:#fdf6e9;font-size:13px;line-height:1.5;text-align:left;padding:8px 11px;border-radius:12px;max-width:240px;width:max-content;opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s}
+  .cg-bubble.show{opacity:1;transform:none}
+  @media(max-width:600px){.cg-img{width:72px;height:72px}.cg-bubble{max-width:170px;font-size:12px}}
+  @keyframes cgcheer{0%{transform:none}30%{transform:translateY(-14px) scale(1.15) rotate(-6deg)}60%{transform:translateY(0)}80%{transform:translateY(-6px)}100%{transform:none}}
+  .cg-img.cg-cheer{animation:cgcheer .7s}
+  @keyframes cgworry{0%,100%{transform:none}20%{transform:translateX(-4px) rotate(-4deg)}40%{transform:translateX(4px) rotate(4deg)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+  .cg-img.cg-worry{animation:cgworry .5s}
+  @keyframes cgeat{0%{transform:scale(1)}30%{transform:scale(1.25) rotate(8deg)}55%{transform:scale(.95) rotate(-4deg)}100%{transform:scale(1)}}
+  .cg-img.cg-eat{animation:cgeat .6s}
+  .cg-part{position:absolute;top:44px;font-size:17px;pointer-events:none;animation:cgrise 1.2s ease-out forwards}
+  @keyframes cgrise{to{transform:translateY(-70px);opacity:0}}
+  /* evolution overlay */
+  .evo{position:fixed;inset:0;z-index:140;background:rgba(20,15,8,.82);display:flex;align-items:center;justify-content:center;padding:20px}
+  .evo-box{position:relative;text-align:center;color:#fdf6e9;max-width:420px}
+  .evo-stage{position:relative;height:150px;display:flex;align-items:center;justify-content:center}
+  .evo-flash{position:absolute;inset:-40px;background:radial-gradient(circle,#fff 0%,rgba(255,255,255,0) 70%);opacity:0}
+  .evo-flash.go{animation:evoflash 1s ease}
+  @keyframes evoflash{0%{opacity:0}45%{opacity:1}100%{opacity:0}}
+  .evo-form{display:inline-flex}
+  .evo-img{width:150px;height:150px;display:block}
+  @keyframes evoshake{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-7px) rotate(-5deg)}75%{transform:translateX(7px) rotate(5deg)}}
+  .evo-form.old{animation:evoshake .28s linear infinite}
+  @keyframes evopop{0%{transform:scale(0) rotate(-30deg);opacity:0}60%{transform:scale(1.35)}100%{transform:scale(1)}}
+  .evo-form.new{animation:evopop .7s cubic-bezier(.2,.8,.3,1.2) both}
+  .evo-title{font-size:15px;letter-spacing:3px;opacity:.85;margin:6px 0 2px}
+  .evo-newname{font-family:"Kaiti SC","STKaiti","KaiTi","楷体",serif;font-size:30px;font-weight:700;margin:2px 0}
+  .evo-newname .cen{font-family:system-ui,sans-serif;font-size:13px;font-weight:400;opacity:.7;display:block;margin-top:2px}
+  .evo-fact{font-size:13px;opacity:.8;margin:6px 0 16px}
+  .evo-conf{position:fixed;top:-16px;z-index:141;pointer-events:none;animation:evofall linear forwards}
+  @keyframes evofall{to{transform:translateY(105vh) rotate(720deg);opacity:.6}}
+  /* game chooser modal (games themselves inject their own styles) */
+  .game-menu{background:var(--card);border-radius:16px;padding:20px 22px;width:min(420px,100%);box-shadow:var(--shadow)}
+  .game-menu h3{margin:0 0 12px;font-size:17px;color:var(--accent)}
+  .game-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;margin:0 0 8px;cursor:pointer;font-size:15px}
+  .game-item:hover{border-color:var(--ring)}
+  .game-item .gi{font-size:26px}
+  .game-item .gd{color:var(--muted);font-size:12.5px;margin-top:2px}
   @media(max-width:520px){
     .ptitle{font-size:26px}.char .hz,.punct{font-size:26px}
     .pcard .t{font-size:18px}
@@ -461,6 +541,7 @@ function renderIndex(){
   if(indexMode==="themes" && CATEGORIES.length) renderThemes(normalWrap);
   else if(indexMode==="rhetoric" && RHETORIC.length) renderRhetoricView(normalWrap);
   else if(indexMode==="read") renderReadView(normalWrap);
+  else if(indexMode==="stamps") renderStampsView(normalWrap);
   else renderGrades(normalWrap);
   renderCreditsFooter();
   updateSearchResults();
@@ -482,8 +563,10 @@ function buildHead(){
     if(CATEGORIES.length) seg.appendChild(mk("themes","按主题"));
     if(RHETORIC.length) seg.appendChild(mk("rhetoric","修辞手法"));
     seg.appendChild(mk("read","已读"));
+    seg.appendChild(mk("stamps","印章"));
     head.appendChild(seg);
   }
+  head.appendChild(buildCompanionChip());
   head.appendChild(el("span","overall",`已读 ${seen} / ${total}`));
   const rb=el("button","btn"); rb.textContent="↻ 刷新"; rb.title="清除本地缓存并重新载入数据"; rb.style.cssText="padding:4px 11px;font-size:12px";
   rb.onclick=resetData; head.appendChild(rb);
@@ -499,7 +582,7 @@ function buildHead(){
 /* ============ 已读记录备份：localStorage 是唯一存放处，浏览器（尤其 Safari
    的 7 天未使用清除策略）可能将其抹除；导出文件是唯一可靠的备份。 ============ */
 function exportReadBackup(){
-  const payload={app:"poems-read", version:1, exportedAt:new Date().toISOString(), viewed:[...viewed]};
+  const payload={app:"poems-read", version:2, exportedAt:new Date().toISOString(), viewed:[...viewed], games:loadGames()};
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
   const a=document.createElement("a");
   a.href=URL.createObjectURL(blob);
@@ -517,7 +600,30 @@ async function importReadBackup(e){
   const before=viewed.size;
   for(const id of j.viewed) if(typeof id==="string") viewed.add(id);
   saveViewed();
-  alert(`已导入：新增 ${viewed.size-before} 条，共 ${viewed.size} 条已读记录`);
+  /* v2 backups carry game progress (stars/stamps); merge keeping the best */
+  let gameNote="";
+  if(j.games&&typeof j.games==="object"){
+    const g=loadGames(); let merged=0;
+    for(const gid in j.games){
+      const per=j.games[gid]; if(!per||typeof per!=="object") continue;
+      const mine=g[gid]||(g[gid]={});
+      for(const pid in per){
+        const r=per[pid]; if(!r||typeof r!=="object") continue;
+        const cur=mine[pid]||(mine[pid]={stars:0,wins:0});
+        cur.stars=Math.max(cur.stars|0,r.stars|0);
+        cur.wins=Math.max(cur.wins|0,r.wins|0);
+        if(r.last&&(!cur.last||r.last>cur.last)) cur.last=r.last;
+        merged++;
+      }
+    }
+    /* `_spent` (fed-to-companion stars, a number) is skipped by the object
+       loop above; merge it keeping the max so stars can't be double-spent
+       into existence by re-importing */
+    if(typeof j.games._spent==="number") g._spent=Math.max(g._spent|0,j.games._spent|0);
+    saveGames(g);
+    if(merged) gameNote=`，并合并了 ${merged} 条游戏印章记录`;
+  }
+  alert(`已导入：新增 ${viewed.size-before} 条，共 ${viewed.size} 条已读记录${gameNote}`);
   renderIndex();
 }
 
@@ -691,6 +797,7 @@ function renderGrades(target){
       card.appendChild(el("div","t",p.title));
       card.appendChild(el("div","a",`${p.author}　${p.dynasty?("〔"+p.dynasty+"〕"):""}`));
       card.appendChild(el("div","seen","✓ 已读"));
+      const gs=gameStarsBadge(p.id); if(gs) card.appendChild(gs);
       const mb=mediaButtons(p.id,true);
       if(mb.length){ const mr=el("div","cardmedia"); for(const b of mb) mr.appendChild(b); card.appendChild(mr); }
       card.onclick=()=>{ location.hash="poem/"+encodeURIComponent(p.id); };
@@ -734,6 +841,7 @@ function renderReadView(target){
       card.appendChild(el("div","t",p.title));
       card.appendChild(el("div","a",`${p.author}　${p.dynasty?("〔"+p.dynasty+"〕"):""}`));
       card.appendChild(el("div","seen","✓ 已读"));
+      const gs=gameStarsBadge(p.id); if(gs) card.appendChild(gs);
       const mb=mediaButtons(p.id,true);
       if(mb.length){ const mr=el("div","cardmedia"); for(const b of mb) mr.appendChild(b); card.appendChild(mr); }
       card.onclick=()=>{ location.hash="poem/"+encodeURIComponent(p.id); };
@@ -902,7 +1010,9 @@ function renderCreditsFooter(){
   ft.innerHTML='古诗原文 · Poem texts<br>原文选自小学语文统编教材；古诗词均为公有领域作品（public domain）。<br><br>'+
     '注释、拼音、连读变调与译文，以及应用程序代码 © 2026 <a href="https://github.com/haha-vibe" target="_blank" rel="noopener">haha-vibe</a>，'+
     '依 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC&nbsp;BY-NC-SA&nbsp;4.0</a> 授权发布。<br>'+
-    'Annotations &amp; application code © 2026 haha-vibe, licensed under CC BY-NC-SA 4.0 — for educational, non-commercial use.';
+    'Annotations &amp; application code © 2026 haha-vibe, licensed under CC BY-NC-SA 4.0 — for educational, non-commercial use.<br><br>'+
+    '进化伙伴图标 Evolving-companion icons © Twitter, Inc and contributors, <a href="https://github.com/jdecked/twemoji" target="_blank" rel="noopener">Twemoji</a>，依 '+
+    '<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC&nbsp;BY&nbsp;4.0</a> 授权。';
   root.appendChild(ft);
 }
 
@@ -929,6 +1039,10 @@ function renderPoem(id){
     readBtn.textContent=on?"✓ 已读":"标记已读";
   };
   tb.appendChild(readBtn);
+  const gameBtn=el("button","btn"); gameBtn.textContent="🎮 游戏";
+  gameBtn.title="用游戏巩固这首诗";
+  gameBtn.onclick=()=>openGameMenu(id);
+  tb.appendChild(gameBtn);
   const pyBtn=el("button","btn"+(showPinyin?" on":"")); pyBtn.id="pyBtn";
   pyBtn.innerHTML=showPinyin?"✓ 拼音 (空格)":"拼音 (空格)";
   pyBtn.onclick=()=>togglePinyin();
@@ -1203,13 +1317,459 @@ function youtubeEmbedUrl(videoId,start){
   return `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?${params}`;
 }
 
+/* ============================ game host ============================
+   Games are plug-ins: one classic-script file per game under poems/games/,
+   loaded on demand via <script> injection (works on file:// too, unlike
+   fetch/ES modules — see poems/games/DESIGN.md for the full design).
+   poems/games/manifest.js lists the catalog (PoemGames.define); each game
+   file implements itself (PoemGames.register) and injects its own CSS. */
+let GAME_INDEX=[];        // [{id,icon,zh,en,desc}] from manifest.js
+const GAME_MODULES={};    // id -> {id, create(ctx)}
+
+/* --- game progress (stars / stamps), host-owned; games report via ctx.recordWin.
+       Included in the 💾 backup (schema v2) — localStorage is evictable. --- */
+const GAMES_KEY="poems.games.v1";
+function loadGames(){ try{ return JSON.parse(localStorage.getItem(GAMES_KEY)||"{}"); }catch(e){ return {}; } }
+function saveGames(g){ try{ localStorage.setItem(GAMES_KEY,JSON.stringify(g)); }catch(e){} }
+function recordGameWin(gid,pid,stars){
+  const g=loadGames();
+  const per=g[gid]||(g[gid]={});
+  const rec=per[pid]||(per[pid]={stars:0,wins:0});
+  rec.wins++;
+  rec.stars=Math.max(rec.stars|0,Math.max(1,Math.min(3,stars|0)));
+  rec.last=new Date().toISOString().slice(0,10);
+  saveGames(g);
+  return rec;
+}
+/* best record for a poem across all games (a win in any game mints its stamp) */
+function gameRecFor(pid){
+  const g=loadGames(); let best=null;
+  for(const gid in g){
+    const r=g[gid]&&g[gid][pid];
+    if(r&&r.wins>0&&(!best||(r.stars|0)>(best.stars|0))) best=r;
+  }
+  return best;
+}
+function gameStarsBadge(pid){
+  const rec=gameRecFor(pid); if(!rec) return null;
+  const b=el("div","gstars","⭐".repeat(Math.max(1,Math.min(3,rec.stars|0))));
+  b.title="游戏最佳成绩";
+  return b;
+}
+
+/* ---- 进化伙伴 (evolving companion): a kid-intuitive power ladder, bacteria →
+   dragon. One evolution per EVO_STEP stars earned across all games/poems.
+   Deliberately NOT strict taxonomy (that was v1) — stages are popular,
+   recognizable animals/plants ordered by size/power within their own group
+   (microbe → sea life → fish → amphibian → reptile → dinosaur → bird →
+   mammal → myth), so the "upgrade" reads as obvious to a child without any
+   biology background. The mapping is intentionally kept as one flat array of
+   plain {tw,e,zh,en,fact} objects — nothing else depends on stage content —
+   so it's easy to reorder/retune later.
+   Icons are self-hosted Twemoji SVGs (poems/twemoji/<tw>.svg, `tw` is the
+   codepoint filename) for a bigger, crisper, cross-platform-consistent look
+   than the system emoji font; `e` is kept only as the native-emoji alt-text
+   fallback. Twemoji graphics © Twitter, Inc and contributors, CC-BY 4.0 —
+   https://github.com/jdecked/twemoji — credited in the page footer.
+
+   The DATA lives in poems/games/manifest.js (window.PoemGames.defineCompanion),
+   alongside the game catalog it's conceptually grouped with — edit it there,
+   not here. This block only declares the host-side variables (with a safe
+   1-stage fallback in case manifest.js fails to load) and the rendering
+   logic, which stays here since it's wired to el()/CSS/localStorage that are
+   local to this file. manifest.js is fetched eagerly at boot (see the
+   bottom-of-file IIFE) — unlike per-game files, it can't be lazy: the
+   companion chip in the header renders on every page view, not just inside
+   a game. ---- */
+let EVO_STEP=5;
+let TW_ICON_BASE="poems/twemoji/";
+let LINEAGE=[{tw:"1f9a0",e:"🦠",zh:"细菌",en:"Bacteria",fact:""}];  // replaced by manifest.js; this is only a load-failure fallback
+function evoImg(f,cls){
+  const img=el("img",cls);
+  img.src=TW_ICON_BASE+f.tw+".svg"; img.alt=f.e; img.draggable=false; img.loading="lazy";
+  return img;
+}
+function totalStars(){
+  const g=loadGames(), best={};
+  for(const gid in g) for(const pid in g[gid]){
+    const r=g[gid][pid];
+    if(r&&r.wins>0) best[pid]=Math.max(best[pid]||0,r.stars|0);
+  }
+  let sum=0; for(const pid in best) sum+=best[pid];
+  return sum;
+}
+/* ---- star economy: stars double as hint currency ("feed the companion").
+   `_spent` lives inside the games store (reserved key, a number — every
+   iterator over the store skips it since it has no object properties), so it
+   rides the 💾 backup automatically. Evolution runs on NET stars
+   (earned − spent); feeding is only allowed from the surplus above the
+   current form's threshold, so the companion can never de-evolve. ---- */
+function spentStars(){ const g=loadGames(); return Math.max(0,g._spent|0); }
+function netStars(){ return Math.max(0,totalStars()-spentStars()); }
+function feedableStars(){ const n=netStars(); return n-evoIndex(n)*EVO_STEP; }
+function spendStar(){ const g=loadGames(); g._spent=(g._spent|0)+1; saveGames(g); }
+function evoIndex(stars){ return Math.max(0,Math.min(LINEAGE.length-1,Math.floor(stars/EVO_STEP))); }
+
+function buildCompanionChip(){
+  const stars=netStars(), idx=evoIndex(stars), f=LINEAGE[idx];
+  const chip=el("button","compchip");
+  chip.appendChild(evoImg(f,"ce"));
+  chip.appendChild(el("span",null,f.zh+" · Lv."+idx));
+  chip.title="进化伙伴：每得 5 颗 ⭐ 进化一次。点击查看";
+  chip.onclick=()=>{ if(indexMode!=="stamps"){ indexMode="stamps"; try{localStorage.setItem(VIEWMODE_KEY,"stamps");}catch(e){} searchQuery=""; renderIndex(); } };
+  return chip;
+}
+let compStripOpen=false;   // 印章 view: full 40-stage strip stays collapsed until the card is clicked
+function buildCompanionPanel(){
+  const stars=netStars(), idx=evoIndex(stars), f=LINEAGE[idx];
+  const isMax=idx>=LINEAGE.length-1;
+  const panel=el("div","comp-panel");
+  const top=el("div","comp-top");
+  top.title="点击查看全部进化形态";
+  top.appendChild(evoImg(f,"comp-emoji"));
+  const info=el("div","comp-info");
+  const nm=el("div","comp-name"); nm.innerHTML=f.zh+' <span class="cen">'+f.en+'</span>';
+  info.appendChild(nm);
+  const sp=spentStars();
+  info.appendChild(el("div","comp-lvl","进化等级 Lv."+idx+" · ⭐ 能量 "+stars+" 颗"+(sp>0?"（游戏里喂掉了 "+sp+" 颗）":"")));
+  const prog=el("div","comp-prog"); const fill=el("i");
+  fill.style.width=(isMax?100:((stars%EVO_STEP)/EVO_STEP*100))+"%";
+  prog.appendChild(fill); info.appendChild(prog);
+  const need=(idx+1)*EVO_STEP-stars;
+  info.appendChild(el("div","comp-cap",isMax?"已进化到终极形态 "+f.zh+"！🎉"
+    :("再得 "+need+" 颗 ⭐ 就能进化成 "+LINEAGE[idx+1].zh+"！"+f.fact)));
+  const caret=el("div","comp-caret"+(compStripOpen?" open":""),compStripOpen?"收起 ▴":"查看全部 40 种形态 ▾");
+  info.appendChild(caret);
+  top.appendChild(info);
+  panel.appendChild(top);
+  const strip=el("div","comp-strip");
+  strip.style.display=compStripOpen?"flex":"none";
+  LINEAGE.forEach((s,i)=>{
+    const step=el("div","comp-step"+(i>idx?" locked":"")+(i===idx?" cur":""));
+    step.appendChild(evoImg(s,"se"));
+    step.appendChild(el("div","sn",i<=idx?s.zh:("Lv."+i)));
+    step.title=(i<=idx?s.zh+" · ":"Lv."+i+" · 需 "+(i*EVO_STEP)+" ⭐ · ")+s.en;
+    strip.appendChild(step);
+  });
+  panel.appendChild(strip);
+  top.onclick=()=>{
+    compStripOpen=!compStripOpen;
+    strip.style.display=compStripOpen?"flex":"none";
+    caret.className="comp-caret"+(compStripOpen?" open":"");
+    caret.textContent=compStripOpen?"收起 ▴":"查看全部 40 种形态 ▾";
+  };
+  return panel;
+}
+
+/* evolution celebration overlay (host-level; triggered from ctx.recordWin) */
+let HOST_AC=null;
+function hostBeep(freq,delay,dur,vol){
+  try{
+    if(!HOST_AC) HOST_AC=new (window.AudioContext||window.webkitAudioContext)();
+    if(HOST_AC.state==="suspended") HOST_AC.resume();
+    const o=HOST_AC.createOscillator(), g=HOST_AC.createGain();
+    o.type="triangle"; o.frequency.value=freq; o.connect(g); g.connect(HOST_AC.destination);
+    const t0=HOST_AC.currentTime+delay;
+    g.gain.setValueAtTime(0.0001,t0);
+    g.gain.linearRampToValueAtTime(vol,t0+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+    o.start(t0); o.stop(t0+dur+0.05);
+  }catch(e){}
+}
+function evoJingle(){ [523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>hostBeep(f,i*0.12,0.34,0.13)); }
+function evoConfetti(n){
+  const colors=["#e74c3c","#f39c12","#2ecc71","#3498db","#9b59b6","#f1c40f","#f0a868"];
+  for(let k=0;k<n;k++){
+    const c=el("i","evo-conf");
+    c.style.left=(Math.random()*100)+"vw";
+    c.style.background=colors[Math.floor(Math.random()*colors.length)];
+    c.style.width=(6+Math.random()*6)+"px";
+    c.style.height=(8+Math.random()*8)+"px";
+    c.style.animationDuration=(1.6+Math.random()*1.6)+"s";
+    c.style.animationDelay=(Math.random()*0.4)+"s";
+    if(Math.random()<0.4) c.style.borderRadius="50%";
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),3800);
+  }
+}
+function showEvolution(fromIdx,toIdx){
+  const from=LINEAGE[fromIdx], to=LINEAGE[toIdx];
+  const modal=el("div","evo");
+  const box=el("div","evo-box");
+  const stage=el("div","evo-stage");
+  const flash=el("div","evo-flash");
+  const form=el("div","evo-form old");
+  form.appendChild(evoImg(from,"evo-img"));
+  stage.appendChild(flash); stage.appendChild(form);
+  box.appendChild(stage);
+  const title=el("div","evo-title","进化中…"); box.appendChild(title);
+  const nm=el("div","evo-newname"); nm.style.visibility="hidden"; box.appendChild(nm);
+  const fact=el("div","evo-fact"); fact.style.visibility="hidden"; box.appendChild(fact);
+  const btn=el("button","btn","太棒了！"); btn.style.visibility="hidden";
+  btn.onclick=()=>modal.remove();
+  box.appendChild(btn);
+  modal.appendChild(box);
+  modal.addEventListener("click",e=>{ if(e.target===modal && btn.style.visibility!=="hidden") modal.remove(); });
+  document.body.appendChild(modal);
+  evoJingle();
+  setTimeout(()=>{
+    if(!modal.isConnected) return;
+    flash.classList.add("go");
+    form.className="evo-form new"; form.innerHTML=""; form.appendChild(evoImg(to,"evo-img"));
+    title.textContent="进化成功！";
+    nm.innerHTML=to.zh+' <span class="cen">'+to.en+'</span>'; nm.style.visibility="";
+    fact.textContent=to.fact; fact.style.visibility="";
+    btn.style.visibility="";
+    evoConfetti(toIdx>=LINEAGE.length-3?100:50);   // extra for the dragon tiers
+  },900);
+}
+/* called by the host after a game win; celebrates if a 5-star threshold crossed.
+   +3 stars max per win, so at most one boundary is ever crossed. */
+function maybeEvolve(before,after){
+  const a=evoIndex(before), b=evoIndex(after);
+  if(b>a) setTimeout(()=>showEvolution(a,b),1600);  // let the win banner land first
+}
+
+/* ---- in-game companion (the buddy's "job"): tags along in the corner during
+   games, cheers/worries at the game's signals, and can be fed one ⭐ for a
+   hint. Host-owned (games get it for free via ctx.companion); a game opts
+   into hints with ctx.companion.onHint(fn) — fn performs one hint and returns
+   true, or false if no hint is possible right now (then no star is charged).
+   Feeding draws only on feedableStars() (the surplus above the current form's
+   threshold), so the companion never de-evolves. ---- */
+let CG_CHEERS=["太棒了！"], CG_WORRIES=["加油！"];  // replaced by manifest.js; fallback if it fails to load
+let gameCompanion=null;
+function createGameCompanion(meta){
+  removeGameCompanion();
+  const wrap=el("div","cg-wrap");
+  const bubble=el("div","cg-bubble");
+  const img=evoImg(LINEAGE[evoIndex(netStars())],"cg-img");
+  const feed=el("button","cg-feed");
+  wrap.appendChild(bubble); wrap.appendChild(img); wrap.appendChild(feed);
+  document.body.appendChild(wrap);
+  let hintFn=null, bubbleTimer=null;
+  const say=(t,ms)=>{
+    bubble.textContent=t; bubble.classList.add("show");
+    clearTimeout(bubbleTimer);
+    bubbleTimer=setTimeout(()=>bubble.classList.remove("show"),ms||2600);
+  };
+  /* the buddy's first job: explain the current game (the game's icon lives
+     here, not in the poem title, where it crowded the 楷体 heading) */
+  const intro=meta
+    ?((meta.icon||"🎮")+"「"+(meta.zh||meta.id)+"」— "+(meta.desc||"")+"。喂我 1 颗 ⭐，我还能送你一个字哦！")
+    :"";
+  img.title="点我再讲一遍玩法";
+  img.onclick=()=>{ if(intro) say(intro,8000); };
+  if(intro) say(intro,8000);
+  const anim=cls=>{
+    img.classList.remove("cg-cheer","cg-worry","cg-eat");
+    void img.offsetWidth;                      // restart the animation
+    img.classList.add(cls);
+  };
+  const particles=(chars,n)=>{
+    for(let i=0;i<n;i++){
+      const p=el("span","cg-part",chars[Math.floor(Math.random()*chars.length)]);
+      p.style.right=(6+Math.random()*40)+"px";
+      p.style.animationDelay=(Math.random()*0.25)+"s";
+      wrap.appendChild(p);
+      setTimeout(()=>p.remove(),1600);
+    }
+  };
+  const refresh=()=>{
+    const f=LINEAGE[evoIndex(netStars())];
+    img.src=TW_ICON_BASE+f.tw+".svg"; img.alt=f.e;
+    const n=feedableStars();
+    feed.textContent="⭐×"+n+" 提示";
+    feed.title="喂 1 颗 ⭐，伙伴就帮你提示一个字（只能喂多出来的星星，伙伴不会退化）";
+    feed.classList.toggle("dim",n<1);
+  };
+  feed.onclick=()=>{
+    if(!hintFn){ say("这个游戏我还不会提示～"); return; }
+    if(feedableStars()<1){ anim("cg-worry"); say("⭐ 不够喂啦，先去赢星星！"); return; }
+    let ok=false;
+    try{ ok=hintFn()===true; }catch(e){ console.log("[companion] hint error:",e); }
+    if(!ok){ say("现在不需要提示哦"); return; }
+    spendStar();
+    refresh();
+    anim("cg-eat");
+    particles(["⭐"],3);
+    say("😋 谢谢！提示来啦");
+    hostBeep(659.25,0,0.12,0.1); hostBeep(880,0.12,0.2,0.1);
+  };
+  refresh();
+  gameCompanion={
+    cheer(){ anim("cg-cheer"); particles(["🎉","⭐","❤️"],5); say(CG_CHEERS[Math.floor(Math.random()*CG_CHEERS.length)]); },
+    worry(){ anim("cg-worry"); say(CG_WORRIES[Math.floor(Math.random()*CG_WORRIES.length)]); },
+    say,
+    onHint(fn){ hintFn=fn; refresh(); },
+    refresh,
+    _el:wrap
+  };
+  return gameCompanion;
+}
+function removeGameCompanion(){
+  if(!gameCompanion) return;
+  try{ gameCompanion._el.remove(); }catch(e){}
+  gameCompanion=null;
+}
+
+/* ---- 印章 (stamp) collection view: one seal per poem won in any game ---- */
+function renderStampsView(target){
+  target=target||root;
+  const got=ORDER.filter(id=>gameRecFor(id)).length;
+  target.appendChild(buildCompanionPanel());
+  target.appendChild(el("p","stamp-sub",
+    `在诗歌页面点 🎮 玩游戏，通关一首诗就能收集它的印章。已收集 ${got} / ${ORDER.length} 枚。`));
+  for(const g of GRADES){
+    const ps=g.poems;
+    const sec=el("section","grade");
+    const gh=el("div","grade-head");
+    gh.appendChild(el("h2","",GRADE_LABEL[g.grade]||("Grade "+g.grade)));
+    gh.appendChild(el("span","count",`${ps.filter(p=>gameRecFor(p.id)).length}/${ps.length}`));
+    sec.appendChild(gh);
+    const grid=el("div","stamp-grid");
+    for(const p of ps){
+      const rec=gameRecFor(p.id);
+      const s=el("div","stamp"+(rec?" won":""));
+      const sq=el("div","simg");
+      const t=el("span","stxt",p.title);
+      if(p.title.length>5) t.style.fontSize="13px";
+      sq.appendChild(t);
+      s.appendChild(sq);
+      s.appendChild(el("div","sstars",rec?"⭐".repeat(Math.max(1,Math.min(3,rec.stars|0))):"—"));
+      s.title=p.title+" · "+p.author+(rec?"":"（尚未通关）");
+      s.onclick=()=>{ location.hash="poem/"+encodeURIComponent(p.id); };
+      grid.appendChild(s);
+    }
+    sec.appendChild(grid);
+    target.appendChild(sec);
+  }
+}
+window.PoemGames={
+  define(list){ if(Array.isArray(list)) GAME_INDEX=list; },
+  register(def){ if(def&&def.id) GAME_MODULES[def.id]=def; },
+  /* 进化伙伴 data, grouped in manifest.js with the game catalog it accompanies
+     (see the LINEAGE comment above for why the data lives there but the
+     rendering logic stays here) */
+  defineCompanion(data){
+    if(!data) return;
+    if(Array.isArray(data.lineage)&&data.lineage.length) LINEAGE=data.lineage;
+    if(typeof data.evoStep==="number") EVO_STEP=data.evoStep;
+    if(typeof data.iconBase==="string") TW_ICON_BASE=data.iconBase;
+    if(Array.isArray(data.cheers)&&data.cheers.length) CG_CHEERS=data.cheers;
+    if(Array.isArray(data.worries)&&data.worries.length) CG_WORRIES=data.worries;
+  }
+};
+function loadScript(src){
+  return new Promise((resolve,reject)=>{
+    const s=document.createElement("script");
+    s.src=src;
+    s.onload=resolve;
+    s.onerror=()=>{ s.remove(); reject(new Error("无法载入 "+src)); };
+    document.head.appendChild(s);
+  });
+}
+async function ensureManifest(){ if(!GAME_INDEX.length) await loadScript("poems/games/manifest.js"); }
+async function ensureGame(gid){
+  if(!GAME_MODULES[gid]) await loadScript("poems/games/"+gid+".js");
+  const mod=GAME_MODULES[gid];
+  if(!mod) throw new Error("游戏未注册："+gid);
+  return mod;
+}
+async function openGameMenu(pid){
+  try{ await ensureManifest(); }catch(e){ alert("无法载入游戏列表（可能离线且尚未缓存）"); return; }
+  if(!GAME_INDEX.length){ alert("暂无可用游戏"); return; }
+  const go=gid=>{ location.hash="game/"+gid+"/"+encodeURIComponent(pid); };
+  if(GAME_INDEX.length===1){ go(GAME_INDEX[0].id); return; }
+  const modal=el("div","modal");
+  const box=el("div","game-menu");
+  box.appendChild(el("h3","","🎮 选择游戏"));
+  for(const g of GAME_INDEX){
+    const item=el("button","game-item");
+    const txt=el("div");
+    txt.appendChild(el("div","gt",g.zh+(g.en?(" · "+g.en):"")));
+    if(g.desc) txt.appendChild(el("div","gd",g.desc));
+    item.appendChild(el("span","gi",g.icon||"🎮"));
+    item.appendChild(txt);
+    item.onclick=()=>{ modal.remove(); go(g.id); };
+    box.appendChild(item);
+  }
+  modal.appendChild(box);
+  modal.addEventListener("click",e=>{ if(e.target===modal) modal.remove(); });
+  document.body.appendChild(modal);
+}
+let activeGame=null;
+function destroyActiveGame(){
+  removeGameCompanion();
+  if(!activeGame) return;
+  try{ activeGame.destroy&&activeGame.destroy(); }catch(e){ console.log("[game] destroy error:",e); }
+  activeGame=null;
+}
+async function renderGame(gid,pid){
+  const poem=BYID[pid];
+  if(!poem){ location.hash=""; return; }
+  stopMedia();               // a playing reading would leak the answers
+  root.innerHTML="";
+  const loading=el("div","empty-state","加载游戏中…");
+  root.appendChild(loading);
+  let mod;
+  try{ await ensureManifest(); mod=await ensureGame(gid); }
+  catch(err){ loading.textContent="游戏加载失败："+(err&&err.message?err.message:err); return; }
+  const ref=currentGameRef();
+  if(!ref||ref.game!==gid||ref.poem!==pid) return;  // user navigated away while loading
+  const meta=GAME_INDEX.find(g=>g.id===gid);
+  document.title=((meta&&meta.zh)||gid)+" · "+poem.title;
+  root.innerHTML="";
+  window.scrollTo(0,0);
+  createGameCompanion(meta);
+  activeGame=mod.create({
+    poem,
+    poems:ORDER.map(id=>BYID[id]),
+    root,
+    el,
+    exit(){ location.hash="poem/"+encodeURIComponent(poem.id); },
+    /* reward audio: TTS a piece of solved text / play the poem's recording */
+    speak(text){
+      if(!TTS||!text) return;
+      try{
+        speechSynthesis.cancel();
+        const u=new SpeechSynthesisUtterance(text);
+        u.lang="zh-CN"; if(zhVoice) u.voice=zhVoice; u.rate=0.6;
+        speechSynthesis.speak(u);
+      }catch(e){}
+    },
+    playPoemAudio(){
+      const m=MEDIA[poem.id];
+      if(m&&m.audio){ playAudio(poem.id); return true; }
+      return false;
+    },
+    stopAllMedia(){ stopMedia(); },
+    recordWin(stars){
+      const before=netStars();
+      const rec=recordGameWin(gid,poem.id,stars);
+      maybeEvolve(before,netStars());
+      if(gameCompanion) gameCompanion.refresh();
+      return rec;
+    },
+    companion:gameCompanion
+  })||{};
+}
+
 /* ============================ router ============================ */
 function currentPoemId(){
   const h=location.hash.replace(/^#/,"");
   if(h.startsWith("poem/")) return decodeURIComponent(h.slice(5));
   return null;
 }
+function currentGameRef(){
+  const h=location.hash.replace(/^#/,"");
+  const m=h.match(/^game\/([\w-]+)\/(.+)$/);
+  return m?{game:m[1],poem:decodeURIComponent(m[2])}:null;
+}
 function route(){
+  destroyActiveGame();
+  const g=currentGameRef();
+  if(g){ renderGame(g.game,g.poem); return; }
   const id=currentPoemId();
   if(id) renderPoem(id); else renderIndex();
 }
@@ -1296,7 +1856,16 @@ function updatePersistStatus(){
     }).catch(()=>{});
   }
   applyPinyinClass();
-  const ok=await loadData();
+  /* manifest.js (game catalog + 进化伙伴 companion data) loads in parallel with
+     the poem data — it can't wait for the 🎮 button like per-game files do,
+     since the companion chip renders in the header on every page view. A
+     failure here is non-fatal: LINEAGE/CG_* keep their built-in fallback
+     (see poems.html's LINEAGE declaration) so the rest of the app still
+     works, just with a frozen Lv.0 companion until a reload succeeds. */
+  const [ok]=await Promise.all([
+    loadData(),
+    ensureManifest().catch(e=>console.log("[page] manifest preload failed:",e))
+  ]);
   if(!ok){ renderImport(); return; }
   route();
 })();
