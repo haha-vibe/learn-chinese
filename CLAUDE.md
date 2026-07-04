@@ -68,8 +68,12 @@ must be separate); registration lives inline in each page's `<head>`.
      and *waits* (install no longer calls `skipWaiting`), surfacing a **"new
      version"** banner.
   2. `postMessage({type:'CHECK_UPDATES'})` — the SW diffs each cached `CORE_ASSET`
-     against the server by **`ETag`/`Last-Modified`** (read-only; `HEAD` requests)
-     and posts `DATA_CHANGED` with `{url, tag}` pairs. The SW is **stateless**
+     against the server by **`ETag`/`Last-Modified`** (read-only; `HEAD` requests,
+     **compared weakly** — the `W/` marker is stripped, because GitHub Pages'
+     CDN serves `W/"x"` for a gzipped edge-cache hit and `"x"` for an origin
+     miss on the *same unchanged bytes*, which a raw string comparison flags
+     as a phantom change) and posts `DATA_CHANGED` with `{url, tag}` pairs.
+     The SW is **stateless**
      (an idle SW is routinely killed, wiping any in-memory dedup); the *page*
      dedups against `localStorage["sw-notified-tags"]` and only shows the
      **"content updated"** banner for tags it hasn't surfaced before — this is

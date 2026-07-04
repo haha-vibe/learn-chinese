@@ -14,7 +14,7 @@
  *
  * Bump CACHE when you want to force-drop old caches.
  */
-const CACHE = 'learn-chinese-v11';
+const CACHE = 'learn-chinese-v12';
 const CORE_ASSETS = [
   './learnchinese.html',
   './poems.html',
@@ -122,7 +122,13 @@ async function checkCoreUpdates() {
   const t0 = Date.now();
   console.log('[sw] checkCoreUpdates: start, cache =', CACHE);
   const cache = await caches.open(CACHE);
-  const tagOf = (res) => res && (res.headers.get('ETag') || res.headers.get('Last-Modified'));
+  // Compare ETags weakly (strip the W/ marker): GitHub Pages' CDN serves
+  // W/"x" (gzipped, edge-cache hit) and "x" (identity, origin miss) for the
+  // SAME unchanged bytes, so a raw string comparison flags phantom changes.
+  const tagOf = (res) => {
+    const t = res && (res.headers.get('ETag') || res.headers.get('Last-Modified'));
+    return t && t.replace(/^W\//, '');
+  };
   const changed = [];
   await Promise.all(CORE_ASSETS.map(async (url) => {
     try {

@@ -195,7 +195,7 @@
   body.pinyin .char .py{font-size:14px;height:1.35em;line-height:1.35em;margin-bottom:1px}
   .char .hz{font-family:"Kaiti SC","STKaiti","KaiTi","楷体",serif;font-size:30px;line-height:1.25}
   .punct{font-family:"Kaiti SC","STKaiti","KaiTi","楷体",serif;font-size:30px;line-height:1.25;align-self:flex-end;color:#9c917f}
-  .char[title]{cursor:help}
+  .char [data-tip],.ptitle [data-tip]{cursor:help}
   .rbadges{position:absolute;left:100%;top:0;bottom:0;margin-left:8px;display:flex;flex-direction:row;align-items:center;gap:3px}
   .rbadge{font-family:system-ui,sans-serif;font-size:11px;line-height:1.4;color:var(--accent2);border:1px solid var(--accent2);border-radius:8px;padding:1px 6px;white-space:nowrap;cursor:help;opacity:.55;transition:opacity .15s}
   .rbadge:hover{opacity:1}
@@ -204,6 +204,8 @@
   body.pinyin .py.s-value{color:var(--value);border-bottom:2px dotted var(--value)}
   body.pinyin .char:has(.s-mark) .hz{box-shadow:inset 0 -10px 0 rgba(217,72,15,.13)}
   body.pinyin .char:has(.s-value) .hz{box-shadow:inset 0 -10px 0 rgba(11,114,133,.10)}
+  body.pinyin .ptitle .t-mark{box-shadow:inset 0 -10px 0 rgba(217,72,15,.13)}
+  body.pinyin .ptitle .t-value{box-shadow:inset 0 -10px 0 rgba(11,114,133,.10)}
 
   .legend{display:none;gap:16px;justify-content:center;flex-wrap:wrap;color:var(--muted);font-size:12.5px;margin:6px 0 0}
   body.pinyin .legend{display:flex}
@@ -1050,8 +1052,8 @@ function renderPoem(id){
   root.appendChild(tb);
 
   const card=el("div","poem-card");
-  card.appendChild(el("div","ptitle",poem.title));
-  card.appendChild(el("div","ptitle-py",poem.titlePinyin||""));
+  card.appendChild(buildTitle(poem));
+  card.appendChild(buildTitlePy(poem));
   card.appendChild(el("div","pauthor",`${poem.dynasty?("〔"+poem.dynasty+"〕 "):""}${poem.author}`));
 
   /* grade + theme labels */
@@ -1140,6 +1142,49 @@ function renderPoem(id){
   if(showPinyin) maybeAutoPlay();
 }
 
+function titleSylls(poem){
+  return (poem.titlePinyin||"").trim().split(/\s+/).map(stripPy).filter(Boolean);
+}
+function buildTitle(poem){
+  const t=el("div","ptitle");
+  const sm=sandhiMap(poem,"题目");
+  const sylls=titleSylls(poem);
+  let hi=0;
+  for(const ch of poem.title){
+    if(isHan(ch)){
+      const sp=el("span","",ch);
+      const tip=charMeaning(poem,ch)||(sylls[hi]?ch+"　"+sylls[hi]:"");
+      if(tip) sp.setAttribute("data-tip",tip);
+      const s=sm[hi];
+      if(s) sp.classList.add(s.markChange?"t-mark":"t-value");
+      t.appendChild(sp);
+      hi++;
+    }else t.appendChild(document.createTextNode(ch));
+  }
+  return t;
+}
+function buildTitlePy(poem){
+  const d=el("div","ptitle-py");
+  const sm=sandhiMap(poem,"题目");
+  const tchars=[...poem.title].filter(isHan);
+  titleSylls(poem).forEach((syl,i)=>{
+    if(i) d.appendChild(document.createTextNode(" "));
+    const s=sm[i];
+    const sp=el("span","py");
+    if(s){
+      sp.textContent=s.markChange?s.read:syl;
+      sp.classList.add(s.markChange?"s-mark":"s-value");
+      sp.setAttribute("data-tip",sandhiTip(s));
+    }else{
+      sp.textContent=syl;
+      const mm=tchars[i]?charMeaning(poem,tchars[i]):"";
+      if(mm) sp.setAttribute("data-tip",mm);
+    }
+    d.appendChild(sp);
+  });
+  return d;
+}
+
 function buildLine(poem,ln){
   const sm=sandhiMap(poem,ln.text);
   const sylls=ln.pinyin.trim().split(/\s+/);
@@ -1150,16 +1195,19 @@ function buildLine(poem,ln){
       const s=sm[hi];
       const c=el("span","char");
       const py=el("span","py");
+      const mm=charMeaning(poem,ch);
       if(s){
         py.textContent = s.markChange ? s.read : stripPy(sylls[hi]||"");
         py.classList.add(s.markChange?"s-mark":"s-value");
-        c.setAttribute("data-tip",sandhiTip(s));
+        py.setAttribute("data-tip",sandhiTip(s));
       }else{
         py.textContent=stripPy(sylls[hi]||"");
-        const mm=charMeaning(poem,ch); if(mm) c.setAttribute("data-tip",mm);
+        if(mm) py.setAttribute("data-tip",mm);
       }
       c.appendChild(py);
-      c.appendChild(el("span","hz",ch));
+      const hz=el("span","hz",ch);
+      if(mm) hz.setAttribute("data-tip",mm);
+      c.appendChild(hz);
       line.appendChild(c);
       hi++;
     }else{
