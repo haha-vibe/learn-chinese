@@ -248,7 +248,7 @@ for editing here, `←` is the in-field "go back" shortcut.
 
 | File | Role |
 | --- | --- |
-| `poems/poems-g1.json` – `poems-g7.json` | Poem data (id, title, author, lines, per-char pinyin/meaning, notes, sandhi, **`tags`**) for grades 1–7. Grades 1–6 are the primary-school 统编 list; g7 is a middle-school extension (满江红·写怀, 木兰辞, 将进酒). Sandhi entries are generated algorithmically from the base-tone line pinyin (rules in each file's `meta.fields.sandhi`; units are punctuation-blind han sequences per line/title, 半去声 only on even han-index 2-char feet, 一/不 count at citation tone as pair-second). |
+| `poems/poems-g1.json` – `poems-g7.json` | Poem data (id, title, author, lines, per-char pinyin/meaning, notes, sandhi, **`tags`**) for grades 1–7. Grades 1–6 are the primary-school 统编 list; g7 is a middle-school extension (满江红·写怀, 木兰辞, 将进酒 in full; 春江花月夜 in **basic** form — see below). Sandhi entries are generated algorithmically from the base-tone line pinyin (rules in each file's `meta.fields.sandhi`; units are punctuation-blind han sequences per line/title, 半去声 only on even han-index 2-char feet, 一/不 count at citation tone as pair-second). |
 | `poems/categories.json` | Theme-category definitions (`key`, zh/en label, optional `group`, bilingual desc; poem counts are computed live by the app, not stored). Each poem's `tags` array holds these keys (multi-label). Powers the **按主题** (theme) view in `poems.html`: index has a 按年级/按主题 toggle; theme view lists each category (title·author·first line) and expands to a grid of full-text **compare cards**. 19 categories: 送别/思乡/怀人/山水/田园/隐逸/咏物/边塞/爱国/节日/咏月/童趣/哲理/劳动悯农/文言寓言 + 季节(春夏秋冬). The three relationship tags are disjoint by precedence: a parting event → 送别; else longing for home → 思乡; else missing a specific person → 怀人. **山水 = genuine scenery only** (~8 poems); a poem also carrying a more specific tag drops 山水 (the specific tag wins). Poems matching **no** theme (e.g. 夜宿山寺 夸张, 画 题画) are left **untagged** — an empty `tags` array is allowed; they show in the 按年级 view but under no 按主题 category. |
 | `poems/poems-edb.json` | EDB-curriculum poems not yet in the grade files (title only; to be expanded). |
 | `poems/poems-media.json` | Maps poem id → `{ audio, audioStart, video, videoStart }`. Top-level `_credits` array declares allowed sources in priority order. |
@@ -396,6 +396,23 @@ that needs full coverage:
 `fetch_playlist()` checks for this file first; if found it parses the HTML
 instead of calling yt-dlp, giving access to the full list including
 members-only items that were visible when you exported.
+
+**"Basic" poem entries.** A poem can be added with only `lines[].{text,pinyin,zh,en}`
++ `titlePinyin`/`titleEn` and empty `chars`/`notes`/`sandhi` — the app only
+*requires* per-line pinyin (`buildLine` splits it 1:1 against han characters)
+and a `chars` array (the glossary reads `poem.chars.length`; empty renders as
+"Characters (0)", harmless). Per-line `zh`/`en`, `notes`, line `rhetoric`, and
+`sandhi` are all optional/gated — this is how 春江花月夜 was added to g7
+without the full per-character glossary treatment of its neighbors. Upgrading
+a basic entry to full later only means filling in `chars`/`notes` and running
+the sandhi generator (see previous paragraph) — the `lines[]` don't change.
+**Source-text substitution**: the app's `isHan` is `/[一-鿿]/` (BMP
+U+4E00–U+9FFF only) — a source character outside that range (e.g. the CJK
+Ext-B variant 𢭏 in some 春江花月夜 transcriptions, in `捣衣`) is treated as
+punctuation by `buildLine`/`buildTitle`, desyncing every pinyin syllable after
+it from its character. Swap such variants for their standard-range equivalent
+before adding a poem, and check with `[...text].filter(isHan).length ===
+pinyin.trim().split(/\s+/).length` per line.
 
 ## Conventions for future edits
 
