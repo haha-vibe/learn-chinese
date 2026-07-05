@@ -46,16 +46,23 @@
   var NOTIFIED_KEY = "sw-notified-tags";
   function readNotifiedTags() { try { return JSON.parse(localStorage.getItem(NOTIFIED_KEY) || "{}"); } catch (e) { return {}; } }
   function writeNotifiedTags(obj) { try { localStorage.setItem(NOTIFIED_KEY, JSON.stringify(obj)); } catch (e) {} }
+  // Per URL we keep EVERY tag already surfaced (bounded), not just the last
+  // one: GitHub Pages' CDN ping-pongs between validator generations (an
+  // edge-cache hit and an origin miss serve different mtime-based ETags for
+  // identical bytes), so remembering only the last tag re-bannered on every
+  // A<->B flip — reproduced on every sleep/wake. Older builds stored a bare
+  // string; seenTags() reads both formats.
+  function seenTags(known, url) { var v = known[url]; return Array.isArray(v) ? v : (v ? [v] : []); }
 
   navigator.serviceWorker.addEventListener("message", function (e) {
     console.log("[page] message from SW:", e.data);
     if (!e.data || e.data.type !== "DATA_CHANGED") return;
     var files = e.data.files || [];
     var known = readNotifiedTags();
-    var fresh = files.filter(function (f) { return known[f.url] !== f.tag; });
+    var fresh = files.filter(function (f) { return seenTags(known, f.url).indexOf(f.tag) === -1; });
     console.log("[page] DATA_CHANGED: received", files.length, "| already notified (skip):", files.length - fresh.length, "| fresh:", fresh);
     if (!fresh.length) return;
-    fresh.forEach(function (f) { known[f.url] = f.tag; });
+    fresh.forEach(function (f) { known[f.url] = seenTags(known, f.url).concat(f.tag).slice(-8); });
     writeNotifiedTags(known);
     showBar("内容已更新 · Content updated", "DATA_CHANGED (new): " + JSON.stringify(fresh.map(function (f) { return f.url; })));
   });
@@ -83,7 +90,10 @@
   }
 
   window.addEventListener("load", function () {
-    navigator.serviceWorker.register("sw.js").then(function (reg) {
+    // updateViaCache:"none" — reg.update() must byte-check the importScripts'ed
+    // sw-updates.js against the network, not the HTTP cache (max-age=600 would
+    // delay picking up its changes).
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (reg) {
       swReg = reg;
       console.log("[page] SW registered. reg.waiting =", !!reg.waiting, "| controller =", !!navigator.serviceWorker.controller);
       if (reg.waiting && navigator.serviceWorker.controller) showBar("发现新版本 · New version available", "reg.waiting already set on register");
@@ -387,7 +397,7 @@
 "use strict";
 /* ============================ state ============================ */
 const DATA_KEY="poems.data.v3", VIEW_KEY="poems.viewed.v1", PREF_KEY="poems.pinyin.v1", VIEWMODE_KEY="poems.view.v1";
-const GRADE_LABEL={1:"一年级",2:"二年级",3:"三年级",4:"四年级",5:"五年级",6:"六年级"};
+const GRADE_LABEL={1:"一年级",2:"二年级",3:"三年级",4:"四年级",5:"五年级",6:"六年级",7:"七年级"};
 const VOL_LABEL={"上":"上册","下":"下册"};
 
 let GRADES=[];          // [{grade, poems:[...]}]
@@ -430,7 +440,7 @@ async function loadData(){
     // All fetches fire in parallel. Sequential awaits here would stack the
     // service worker's per-request network timeout (poor network / post-sleep
     // recovery): 4 stages × 6s ≈ 24s of blank page instead of one 6s wait.
-    const gradesP=Promise.all([1,2,3,4,5,6].map(g=>
+    const gradesP=Promise.all([1,2,3,4,5,6,7].map(g=>
       fetch("poems/poems-g"+g+".json",{cache:"reload"}).then(r=>{if(!r.ok)throw new Error("http "+r.status);return r.json();})
     ));
     const mediaP=fetch("poems/poems-media.json",{cache:"reload"}).then(r=>r.ok?r.json():{}).catch(()=>({}));
@@ -451,7 +461,7 @@ function renderImport(){
   root.innerHTML=`<div class="app-head"><h1>小学生必背古诗</h1></div>
     <div class="import">
       <p>无法自动载入诗歌数据（直接打开本地文件时浏览器会阻止读取）。<br>
-      请选择 <b>poems-g1.json … poems-g6.json</b>（可一次多选，亦可加入 poems-media.json、categories.json、rhetoric.json）。</p>
+      请选择 <b>poems-g1.json … poems-g7.json</b>（可一次多选，亦可加入 poems-media.json、categories.json、rhetoric.json）。</p>
       <p><label class="btn"><input id="fi" type="file" accept=".json,application/json" multiple style="display:none">📂 选择 JSON 文件</label></p>
       <p class="hint">提示：将本页与 JSON 文件一起放到网站（如 GitHub Pages）即可自动载入。</p>
     </div>`;

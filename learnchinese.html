@@ -30,16 +30,22 @@
   var NOTIFIED_KEY = "sw-notified-tags";
   function readNotifiedTags() { try { return JSON.parse(localStorage.getItem(NOTIFIED_KEY) || "{}"); } catch (e) { return {}; } }
   function writeNotifiedTags(obj) { try { localStorage.setItem(NOTIFIED_KEY, JSON.stringify(obj)); } catch (e) {} }
+  // 每個 URL 記住「所有」已通知過的 tag（有上限），而非只記最後一個：
+  // GitHub Pages 的 CDN 會在不同驗證值世代之間來回擺盪（edge 快取命中與
+  // origin 未命中，對完全相同的內容回覆不同的 mtime ETag），只記最後一個
+  // 會在每次 A<->B 擺盪時重複跳出橫幅（睡眠喚醒後必現）。舊版存的是純字
+  // 串；seenTags() 兩種格式都能讀。
+  function seenTags(known, url) { var v = known[url]; return Array.isArray(v) ? v : (v ? [v] : []); }
 
   navigator.serviceWorker.addEventListener("message", function (e) {
     console.log("[page] message from SW:", e.data);
     if (!e.data || e.data.type !== "DATA_CHANGED") return;
     var files = e.data.files || [];
     var known = readNotifiedTags();
-    var fresh = files.filter(function (f) { return known[f.url] !== f.tag; });
+    var fresh = files.filter(function (f) { return seenTags(known, f.url).indexOf(f.tag) === -1; });
     console.log("[page] DATA_CHANGED: received", files.length, "| already notified (skip):", files.length - fresh.length, "| fresh:", fresh);
     if (!fresh.length) return;
-    fresh.forEach(function (f) { known[f.url] = f.tag; });
+    fresh.forEach(function (f) { known[f.url] = seenTags(known, f.url).concat(f.tag).slice(-8); });
     writeNotifiedTags(known);
     showBar("內容已更新 · Content updated", "DATA_CHANGED (new): " + JSON.stringify(fresh.map(function (f) { return f.url; })));
   });
@@ -67,7 +73,9 @@
   }
 
   window.addEventListener("load", function () {
-    navigator.serviceWorker.register("sw.js").then(function (reg) {
+    // updateViaCache:"none" — reg.update() 必須直接向網路比對 importScripts
+    // 載入的 sw-updates.js，而非 HTTP 快取（max-age=600 會延遲偵測其變更）。
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (reg) {
       swReg = reg;
       console.log("[page] SW registered. reg.waiting =", !!reg.waiting, "| controller =", !!navigator.serviceWorker.controller);
       if (reg.waiting && navigator.serviceWorker.controller) showBar("發現新版本 · New version available", "reg.waiting already set on register");

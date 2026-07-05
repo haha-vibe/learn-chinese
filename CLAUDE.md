@@ -33,15 +33,17 @@ scripts live in its own subfolder (`hanzi/`, `poems/`).
 | `learnchinese.html` | The 认汉字 app — HTML, CSS, and JS in one file (root). |
 | `poems.html` | The 小学古诗 app — single file (root). See "Poem media system" below. |
 | `sw.js` | Shared service worker; caches both apps' shells + subfolder data (root). |
+| `sw-updates.js` | Data-update detection half of the SW (bytes-as-truth check); loaded by `sw.js` via `importScripts`, shares its globals. Never add it to `CORE_ASSETS` — the SW registration caches it. |
 | `hanzi/build-dict.py` | Offline script to (re)build the dictionary data (reads `../learnchinese.html`). |
 | `hanzi/tps-dictionary.json` | Generated dictionary the app consumes (readings, defs, examples, frequency rank, graded example words). |
 | `hanzi/cedict-supplement.json` | Supplemental CC-CEDICT entries. |
 | `hanzi/progressive-dictionary.txt` | Source word list for the build. |
 
 Each app is intentionally **one HTML file**: easy to share, host anywhere, or
-run offline. Prefer keeping it that way over splitting into modules. The lone
-shared file is `sw.js` (browsers forbid inline/`blob:` SW registration, so it
-must be separate); registration lives inline in each page's `<head>`.
+run offline. Prefer keeping it that way over splitting into modules. The
+shared files are `sw.js` + `sw-updates.js` (browsers forbid inline/`blob:` SW
+registration, so the worker must be separate; its update-check half is split
+out into `sw-updates.js`); registration lives inline in each page's `<head>`.
 
 ## Offline & auto-update (`sw.js`)
 
@@ -49,7 +51,8 @@ must be separate); registration lives inline in each page's `<head>`.
   network first and refreshes the cache; the cache is served when the network
   fails. So a reload always shows the latest content. `CORE_ASSETS` is precached
   on install for first-load offline support. **Minimize `CACHE` bumps: bump
-  only when `sw.js` itself changes**, and at most once per working set — never
+  only when the worker code itself (`sw.js`/`sw-updates.js`) changes**, and at
+  most once per working set — never
   per edit. A bump drops stale caches and is what signals a code update to open
   tabs; data-only JSON/HTML changes are already covered by the ETag check below
   and need no bump. When iterating on `sw.js` across several uncommitted edits,
@@ -64,20 +67,31 @@ must be separate); registration lives inline in each page's `<head>`.
   reason — sequential awaits would stack that 6 s timeout per stage.
 - **Two update prompts → one banner.** A long-open tab won't otherwise notice a
   deploy, so each page, on a 30-min timer + on tab-focus, does two checks:
-  1. `reg.update()` — the browser byte-compares `sw.js`; a changed worker installs
-     and *waits* (install no longer calls `skipWaiting`), surfacing a **"new
-     version"** banner.
-  2. `postMessage({type:'CHECK_UPDATES'})` — the SW diffs each cached `CORE_ASSET`
-     against the server by **`ETag`/`Last-Modified`** (read-only; `HEAD` requests,
-     **compared weakly** — the `W/` marker is stripped, because GitHub Pages'
-     CDN serves `W/"x"` for a gzipped edge-cache hit and `"x"` for an origin
-     miss on the *same unchanged bytes*, which a raw string comparison flags
-     as a phantom change) and posts `DATA_CHANGED` with `{url, tag}` pairs.
-     The SW is **stateless**
+  1. `reg.update()` — the browser byte-compares `sw.js` **and its
+     `importScripts`'ed `sw-updates.js`** (registration passes
+     `updateViaCache:"none"` so the import is checked against the network,
+     not the HTTP cache); a changed worker installs and *waits* (install no
+     longer calls `skipWaiting`), surfacing a **"new version"** banner.
+  2. `postMessage({type:'CHECK_UPDATES'})` — the SW (`checkCoreUpdates` in
+     `sw-updates.js`) compares each cached `CORE_ASSET` against the server
+     with **bytes as the truth**. A cheap `HEAD` validator check
+     (`ETag`/`Last-Modified`, **compared weakly** — `W/` stripped) is only a
+     *hint*: GitHub Pages' CDN serves several validator strings for
+     byte-identical content (`W/"x"` gzipped edge hit vs `"x"` origin miss;
+     mtime-based ETags drifting a second between edge generations after a
+     deploy — all observed live, and the source of phantom banners on every
+     sleep/wake). On a validator mismatch the SW does a full `GET`,
+     **byte-compares** the body against the cached copy, posts `DATA_CHANGED`
+     `{url, tag}` pairs only for real content changes, and **replaces the
+     cached entry either way**, healing the mismatch so unfetched files
+     (twemoji SVGs, game JS) aren't re-downloaded for comparison on every
+     later check. The SW is **stateless**
      (an idle SW is routinely killed, wiping any in-memory dedup); the *page*
      dedups against `localStorage["sw-notified-tags"]` and only shows the
-     **"content updated"** banner for tags it hasn't surfaced before — this is
-     what stops the same unresolved change from re-prompting on every check.
+     **"content updated"** banner for tags it hasn't surfaced before — the
+     map keeps, per URL, **every already-surfaced tag** (bounded to the last
+     8; legacy bare-string entries still read), not just the last one, so
+     validator ping-pong between generations can't re-banner.
      Both `sw.js` and the pages log `[sw]`/`[page]`-prefixed diagnostics for
      this whole flow (SW logs: DevTools → Application → Service Workers →
      inspect).
@@ -234,7 +248,7 @@ for editing here, `←` is the in-field "go back" shortcut.
 
 | File | Role |
 | --- | --- |
-| `poems/poems-g1.json` – `poems-g6.json` | Poem data (id, title, author, lines, per-char pinyin/meaning, notes, sandhi, **`tags`**) for grades 1–6. |
+| `poems/poems-g1.json` – `poems-g7.json` | Poem data (id, title, author, lines, per-char pinyin/meaning, notes, sandhi, **`tags`**) for grades 1–7. Grades 1–6 are the primary-school 统编 list; g7 is a middle-school extension (满江红·写怀, 木兰辞, 将进酒). Sandhi entries are generated algorithmically from the base-tone line pinyin (rules in each file's `meta.fields.sandhi`; units are punctuation-blind han sequences per line/title, 半去声 only on even han-index 2-char feet, 一/不 count at citation tone as pair-second). |
 | `poems/categories.json` | Theme-category definitions (`key`, zh/en label, optional `group`, bilingual desc; poem counts are computed live by the app, not stored). Each poem's `tags` array holds these keys (multi-label). Powers the **按主题** (theme) view in `poems.html`: index has a 按年级/按主题 toggle; theme view lists each category (title·author·first line) and expands to a grid of full-text **compare cards**. 19 categories: 送别/思乡/怀人/山水/田园/隐逸/咏物/边塞/爱国/节日/咏月/童趣/哲理/劳动悯农/文言寓言 + 季节(春夏秋冬). The three relationship tags are disjoint by precedence: a parting event → 送别; else longing for home → 思乡; else missing a specific person → 怀人. **山水 = genuine scenery only** (~8 poems); a poem also carrying a more specific tag drops 山水 (the specific tag wins). Poems matching **no** theme (e.g. 夜宿山寺 夸张, 画 题画) are left **untagged** — an empty `tags` array is allowed; they show in the 按年级 view but under no 按主题 category. |
 | `poems/poems-edb.json` | EDB-curriculum poems not yet in the grade files (title only; to be expanded). |
 | `poems/poems-media.json` | Maps poem id → `{ audio, audioStart, video, videoStart }`. Top-level `_credits` array declares allowed sources in priority order. |

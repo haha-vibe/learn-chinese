@@ -26,6 +26,7 @@ const CORE_ASSETS = [
   './poems/poems-g4.json',
   './poems/poems-g5.json',
   './poems/poems-g6.json',
+  './poems/poems-g7.json',
   './poems/poems-media.json',
   './poems/categories.json',
   './poems/rhetoric.json',
@@ -101,54 +102,18 @@ self.addEventListener('install', (e) => {
   })());
 });
 
+// Data-update detection (checkCoreUpdates) lives in sw-updates.js; classic
+// importScripts shares this global scope (CACHE, CORE_ASSETS,
+// fetchWithTimeout), and browsers byte-check imported files on reg.update()
+// just like sw.js itself.
+importScripts('sw-updates.js');
+
 self.addEventListener('message', (e) => {
   const data = e.data || {};
   console.log('[sw] message received:', data.type, 'from', e.source && e.source.url);
   if (data.type === 'SKIP_WAITING') { console.log('[sw] skipWaiting()'); self.skipWaiting(); return; }
   if (data.type === 'CHECK_UPDATES') { e.waitUntil(checkCoreUpdates()); return; }
 });
-
-// Compare each cached CORE_ASSET against the server by ETag/Last-Modified.
-// Never mutates the cache itself — the user's reload does the refresh via the
-// network-first fetch handler. Stateless by design: reports every file whose
-// live tag differs from the cached one, every time it's asked. Dedup against
-// "did I already tell the user about this exact version" is the *page's* job
-// (see poems.html), using localStorage — NOT an in-memory SW variable, which
-// would get silently wiped whenever the browser terminates the idle worker
-// (routine, and far more frequent than the 30-min/tab-focus check interval,
-// which is exactly what made the old in-memory-only attempt at this
-// re-surface the same already-seen change over and over).
-async function checkCoreUpdates() {
-  const t0 = Date.now();
-  console.log('[sw] checkCoreUpdates: start, cache =', CACHE);
-  const cache = await caches.open(CACHE);
-  // Compare ETags weakly (strip the W/ marker): GitHub Pages' CDN serves
-  // W/"x" (gzipped, edge-cache hit) and "x" (identity, origin miss) for the
-  // SAME unchanged bytes, so a raw string comparison flags phantom changes.
-  const tagOf = (res) => {
-    const t = res && (res.headers.get('ETag') || res.headers.get('Last-Modified'));
-    return t && t.replace(/^W\//, '');
-  };
-  const changed = [];
-  await Promise.all(CORE_ASSETS.map(async (url) => {
-    try {
-      const cached = await cache.match(url);
-      const oldTag = tagOf(cached);
-      if (!oldTag) { console.log('[sw]  ', url, '-> no cached tag (not yet cached / no validator), skipping'); return; }
-      const head = await fetchWithTimeout(url, { method: 'HEAD', cache: 'no-store' });
-      if (!head || !head.ok) { console.log('[sw]  ', url, '-> HEAD failed, status', head && head.status); return; }
-      const newTag = tagOf(head);
-      console.log('[sw]  ', url, { oldTag, newTag });
-      if (newTag && newTag !== oldTag) changed.push({ url, tag: newTag });
-    } catch (err) { console.log('[sw]  ', url, '-> error (offline?):', err && err.message); }
-  }));
-  console.log('[sw] checkCoreUpdates: done in', Date.now() - t0, 'ms, changed =', changed);
-  if (changed.length) {
-    const clients = await self.clients.matchAll({ includeUncontrolled: true });
-    console.log('[sw] posting DATA_CHANGED to', clients.length, 'client(s)');
-    clients.forEach((c) => c.postMessage({ type: 'DATA_CHANGED', files: changed }));
-  }
-}
 
 self.addEventListener('activate', (e) => {
   console.log('[sw] activate', CACHE);
