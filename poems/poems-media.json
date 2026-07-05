@@ -698,5 +698,27 @@
     "audioStart": 3.5,
     "video": "https://www.youtube.com/watch?v=eldy4jkh8dE",
     "videoStart": 5
+  },
+  "g7u-01-manjianghong": {
+    "video": "https://www.youtube.com/watch?v=8snP1-3q92k",
+    "videoStart": 5
+  },
+  "g7d-02-mulanci": {
+    "video": "https://www.youtube.com/watch?v=I3Y_G1xqAqo",
+    "videoStart": 5,
+    "audio": "https://jt.ximalaya.com//wKgKjFsIE6Hgxd4VABUBsY36Gss473-aacv2-48K.m4a?channel=rss&album_id=15804266&track_id=90664188&uid=4228109&jt=https://aod.cos.tx.xmcdn.com/group44/M02/8D/09/wKgKjFsIE6Hgxd4VABUBsY36Gss473-aacv2-48K.m4a",
+    "audioStart": 0.5
+  },
+  "g7d-03-qiangjinjiu": {
+    "video": "https://www.youtube.com/watch?v=B7gqpPGw-GU",
+    "videoStart": 5,
+    "audio": "https://jt.ximalaya.com//wKgKkVsNCNHBN-k4AA1fNUbyEK4848-aacv2-48K.m4a?channel=rss&album_id=15804266&track_id=91301386&uid=4228109&jt=https://aod.cos.tx.xmcdn.com/group44/M04/07/42/wKgKkVsNCNHBN-k4AA1fNUbyEK4848-aacv2-48K.m4a",
+    "audioStart": 0.5
+  },
+  "g7d-04-chunjianghuayueye": {
+    "video": "https://www.youtube.com/watch?v=7HQaFKLskgM",
+    "videoStart": 5,
+    "audio": "https://jt.ximalaya.com//wKg5IV811VDQ_C2sABarf4uH2Uw834-aacv2-48K.m4a?channel=rss&album_id=15804266&track_id=91296173&uid=4228109&jt=https://aod.cos.tx.xmcdn.com/group87/M07/A8/24/wKg5IV811VDQ_C2sABarf4uH2Uw834-aacv2-48K.m4a",
+    "audioStart": 0.5
   }
 }

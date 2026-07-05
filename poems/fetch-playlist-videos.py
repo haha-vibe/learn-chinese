@@ -14,7 +14,7 @@ Flags:
               credited playlist, if a higher-priority match exists
 """
 
-import json, re, sys, os, argparse, subprocess
+import json, re, sys, os, glob, argparse, subprocess
 import zhconv
 
 def to_simp(s):
@@ -216,12 +216,16 @@ def poem_in_video(poem_title, author, video_title):
     Both poem title and author are matched against a simplified version of the
     video title so traditional-character video titles are handled correctly.
     Poem title uses word-boundary / prefix matching.
-    Author uses plain substring matching.
+    Author uses plain substring matching -- except for anonymous folk poems
+    (author "佚名", e.g. 木兰辞): video creators credit these by dynasty or
+    "XX民歌", never by writing out the literal string "佚名", so requiring it
+    would make such poems permanently unmatchable. Skip the author check for
+    them; the poem-title match alone still has to pass.
     """
     simp = to_simp(video_title)
     # Strip book-title brackets from classical-text authors like 《孟子》→ 孟子
     author_bare = author.strip("《》")
-    if author_bare not in simp:
+    if author_bare != "佚名" and author_bare not in simp:
         return False
     return _poem_title_matches(poem_title, simp)
 
@@ -307,12 +311,10 @@ def main():
                 purged += 1
         print("Purged %d existing video link(s); kept %d manually-pinned (playlist) link(s).\n" % (purged, kept))
 
-    # load all poem data
+    # load all poem data (every poems-gN.json, not a hardcoded grade ceiling --
+    # this used to stop at g6 and silently skip g7+ when they were added)
     poems = []
-    for g in range(1, 7):
-        fp = local("poems-g%d.json" % g)
-        if not os.path.exists(fp):
-            continue
+    for fp in sorted(glob.glob(local("poems-g*.json"))):
         with open(fp, encoding="utf-8") as f:
             for p in json.load(f).get("poems", []):
                 poems.append({"id": p["id"], "title": p["title"], "author": p.get("author", "")})
