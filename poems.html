@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="google" content="notranslate">
 
-<meta http-equiv="Content-Security-Policy" 
-      content="default-src 'self'; 
-               script-src 'self' 'unsafe-inline'; 
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'self';
+               script-src 'self' 'unsafe-inline' https://accounts.google.com;
                style-src 'self' 'unsafe-inline';
-               connect-src 'self' https://www.youtube.com;
+               connect-src 'self' https://www.youtube.com https://accounts.google.com https://www.googleapis.com;
                media-src 'self' https://www.edb.gov.hk https://*.ximalaya.com https://*.xmcdn.com;
                frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com;
                child-src 'self' https://www.youtube.com https://www.youtube-nocookie.com;
@@ -588,6 +588,9 @@ function buildHead(){
   const fi=document.createElement("input"); fi.type="file"; fi.accept=".json,application/json"; fi.style.display="none";
   fi.onchange=e=>importReadBackup(e);
   ib.onclick=()=>fi.click(); head.appendChild(ib); head.appendChild(fi);
+  const sb=el("button","btn"); sb.textContent="☁️"; sb.title="与 Google Drive 同步已读记录";
+  sb.style.cssText="padding:4px 9px;font-size:12px";
+  sb.onclick=syncWithDrive; head.appendChild(sb);
   return head;
 }
 
@@ -602,17 +605,15 @@ function exportReadBackup(){
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 }
-async function importReadBackup(e){
-  const f=e.target.files&&e.target.files[0];
-  e.target.value="";
-  if(!f) return;
-  let j;
-  try{ j=JSON.parse(await f.text()); }catch(_){ alert("文件不是有效的 JSON"); return; }
-  if(!j||j.app!=="poems-read"||!Array.isArray(j.viewed)){ alert("不是本应用的已读记录备份文件"); return; }
+/* 将备份档（或 Drive 同步档）中的 viewed/games 并入本机：viewed 是集合并
+   集，games 的 stars/wins 取 max，_spent 取 max —— 全部单调，重复合并、
+   任意顺序合并都不会丢数据，所以不需要像 learnchinese.html 的整批取代式
+   合并那样先跳确认框。供文件导入与 syncWithDrive() 共用。 */
+function mergeIncomingRead(j){
+  if(!j||j.app!=="poems-read"||!Array.isArray(j.viewed)) return {ok:false,msg:"不是本应用的已读记录备份文件"};
   const before=viewed.size;
   for(const id of j.viewed) if(typeof id==="string") viewed.add(id);
   saveViewed();
-  /* v2 backups carry game progress (stars/stamps); merge keeping the best */
   let gameNote="";
   if(j.games&&typeof j.games==="object"){
     const g=loadGames(); let merged=0;
@@ -635,8 +636,159 @@ async function importReadBackup(e){
     saveGames(g);
     if(merged) gameNote=`，并合并了 ${merged} 条游戏印章记录`;
   }
-  alert(`已导入：新增 ${viewed.size-before} 条，共 ${viewed.size} 条已读记录${gameNote}`);
   renderIndex();
+  return {ok:true,msg:`已导入：新增 ${viewed.size-before} 条，共 ${viewed.size} 条已读记录${gameNote}`};
+}
+async function importReadBackup(e){
+  const f=e.target.files&&e.target.files[0];
+  e.target.value="";
+  if(!f) return;
+  let j;
+  try{ j=JSON.parse(await f.text()); }catch(_){ alert("文件不是有效的 JSON"); return; }
+  const r=mergeIncomingRead(j);
+  alert(r.msg);
+}
+
+/* ===== Google Drive 同步（可选）=====
+   用 Google Identity Services 取得访问令牌，通过 Drive API 的
+   appDataFolder（本应用专属、在 Drive 界面中对用户隐藏的空间）读写一份与
+   导出文件格式完全相同的 JSON，从而在设备间同步已读记录/游戏进度。纯前端、
+   无后端：令牌只存在内存中，刷新页面后需要重新获取（静默或弹窗，视情况而
+   定）；Drive 上的 fileId／已知远程修改时间存在 localStorage，避免每次都
+   重新搜索文件。GIS 库延迟加载（首次调用才注入 <script>），离线打开本页
+   不受影响，只有"同步"功能需要网络。
+
+   配置方法（只需一次，见 CLAUDE.md"Google Drive 同步"一节）：在 Google
+   Cloud Console 创建 OAuth 客户端 ID，填入下方常量。Testing 模式下只有在
+   Cloud Console 中列为测试用户的 Google 账号才能使用"☁️"按钮；其他访问者
+   点击会看到 Google 的验证错误，但不影响本页其余功能。 */
+const GOOGLE_CLIENT_ID="1050622494053-gi7a2hdvppkldut8ugfeejgk4qcm3dl6.apps.googleusercontent.com";
+const DRIVE_SYNC_SCOPE="https://www.googleapis.com/auth/drive.appdata";
+const DRIVE_SYNC_FILENAME="poems-read-sync.json";
+const DRIVE_SYNC_STATE_KEY="driveSyncState";       // {fileId, lastKnownRemoteTime}
+const DRIVE_SYNC_ENABLED_KEY="driveSyncEnabled";   // '1' once user has connected at least once
+
+let _gisReady=null;
+function loadGis(){
+  if(_gisReady) return _gisReady;
+  _gisReady=new Promise((resolve,reject)=>{
+    if(window.google&&window.google.accounts&&window.google.accounts.oauth2){ resolve(); return; }
+    const s=document.createElement("script");
+    s.src="https://accounts.google.com/gsi/client"; s.async=true; s.defer=true;
+    s.onload=()=>resolve();
+    s.onerror=()=>reject(new Error("无法加载 Google 登录组件（需要网络连接）"));
+    document.head.appendChild(s);
+  });
+  return _gisReady;
+}
+function readDriveSyncState(){ try{ return JSON.parse(localStorage.getItem(DRIVE_SYNC_STATE_KEY)||"{}"); }catch(e){ return {}; } }
+function writeDriveSyncState(patch){ try{ localStorage.setItem(DRIVE_SYNC_STATE_KEY,JSON.stringify({...readDriveSyncState(),...patch})); }catch(e){} }
+
+let _driveTokenClient=null;
+function getDriveToken(interactive){
+  return new Promise(resolve=>{
+    if(!_driveTokenClient){
+      _driveTokenClient=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:DRIVE_SYNC_SCOPE,callback:()=>{}});
+    }
+    _driveTokenClient.callback=resp=>resolve(resp&&resp.access_token?resp.access_token:null);
+    try{ _driveTokenClient.requestAccessToken({prompt:interactive?"consent":""}); }
+    catch(e){ resolve(null); }
+  });
+}
+async function driveApi(token,path,opts){
+  const res=await fetch("https://www.googleapis.com/drive/v3/"+path,{...opts,headers:{...(opts&&opts.headers),Authorization:"Bearer "+token}});
+  if(!res.ok) throw new Error("Drive API "+res.status);
+  return res;
+}
+async function driveFindOrCreateFile(token){
+  const state=readDriveSyncState();
+  if(state.fileId){
+    try{ await driveApi(token,"files/"+state.fileId+"?fields=id"); return state.fileId; }
+    catch(e){ /* 文件可能已被移除；改用下方重新搜索/创建 */ }
+  }
+  const q=encodeURIComponent("name='"+DRIVE_SYNC_FILENAME+"'");
+  const listRes=await driveApi(token,"files?spaces=appDataFolder&q="+q+"&fields=files(id)");
+  const list=await listRes.json();
+  if(list.files&&list.files.length){ writeDriveSyncState({fileId:list.files[0].id}); return list.files[0].id; }
+  const initial={app:"poems-read",version:2,exportedAt:new Date().toISOString(),viewed:[],games:{}};
+  const createRes=await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart",{
+    method:"POST",
+    headers:{Authorization:"Bearer "+token,"Content-Type":"multipart/related; boundary=driveboundary"},
+    body:"--driveboundary\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"
+      +JSON.stringify({name:DRIVE_SYNC_FILENAME,parents:["appDataFolder"]})
+      +"\r\n--driveboundary\r\nContent-Type: application/json\r\n\r\n"
+      +JSON.stringify(initial)+"\r\n--driveboundary--",
+  });
+  if(!createRes.ok) throw new Error("Drive API "+createRes.status);
+  const created=await createRes.json();
+  writeDriveSyncState({fileId:created.id});
+  return created.id;
+}
+async function driveRemoteModifiedTime(token,fileId){
+  const res=await driveApi(token,"files/"+fileId+"?fields=modifiedTime");
+  return (await res.json()).modifiedTime;
+}
+async function drivePullPayload(token,fileId){
+  const res=await driveApi(token,"files/"+fileId+"?alt=media");
+  return res.json();
+}
+async function drivePushPayload(token,fileId,payload){
+  const res=await fetch("https://www.googleapis.com/upload/drive/v3/files/"+fileId+"?uploadType=media",{
+    method:"PATCH",
+    headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},
+    body:JSON.stringify(payload),
+  });
+  if(!res.ok) throw new Error("Drive API "+res.status);
+  writeDriveSyncState({fileId,lastKnownRemoteTime:await driveRemoteModifiedTime(token,fileId)});
+}
+async function syncWithDrive(){
+  try{
+    await loadGis();
+    const token=await getDriveToken(true);
+    if(!token){ alert("已取消 Google 登录"); return; }
+    localStorage.setItem(DRIVE_SYNC_ENABLED_KEY,"1");
+    const fileId=await driveFindOrCreateFile(token);
+    const state=readDriveSyncState();
+    const remoteTime=await driveRemoteModifiedTime(token,fileId);
+    let importMsg="";
+    if(remoteTime&&remoteTime!==state.lastKnownRemoteTime){
+      const remote=await drivePullPayload(token,fileId);
+      const r=mergeIncomingRead(remote);
+      if(r.ok) importMsg=r.msg+"\n";
+    }
+    const payload={app:"poems-read",version:2,exportedAt:new Date().toISOString(),viewed:[...viewed],games:loadGames()};
+    await drivePushPayload(token,fileId,payload);
+    alert(importMsg+"已与 Google Drive 同步");
+  }catch(e){
+    alert("同步失败："+(e&&e.message||e));
+  }
+}
+async function maybeCheckDriveOnLoad(){
+  if(localStorage.getItem(DRIVE_SYNC_ENABLED_KEY)!=="1") return;  // 从未连接过，不打扰用户
+  try{
+    await loadGis();
+    const token=await getDriveToken(false);   // 静默尝试；没有现成授权就放弃，不强制弹窗
+    if(!token) return;
+    const state=readDriveSyncState();
+    if(!state.fileId) return;
+    const remoteTime=await driveRemoteModifiedTime(token,state.fileId);
+    if(remoteTime&&remoteTime!==state.lastKnownRemoteTime) showDriveUpdateBanner();
+  }catch(e){ /* 同步是附加功能，任何失败都不应影响页面加载 */ }
+}
+function showDriveUpdateBanner(){
+  if(document.getElementById("driveSyncBanner")) return;
+  const bar=document.createElement("div");
+  bar.id="driveSyncBanner";
+  bar.setAttribute("style","position:fixed;left:0;right:0;bottom:0;z-index:99999;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 16px;background:#2b2520;color:#fdf6e9;font:14px/1.4 system-ui,-apple-system,sans-serif;box-shadow:0 -2px 12px rgba(0,0,0,.25)");
+  const msg=document.createElement("span"); msg.textContent="☁️ Google Drive 上有其他设备的较新记录";
+  const btn=document.createElement("button"); btn.textContent="查看并导入";
+  btn.setAttribute("style","border:0;border-radius:999px;padding:6px 16px;cursor:pointer;background:#f0a868;color:#2b2520;font:600 14px system-ui,sans-serif");
+  btn.onclick=()=>{ bar.remove(); syncWithDrive(); };
+  const x=document.createElement("button"); x.textContent="✕"; x.title="稍后";
+  x.setAttribute("style","border:0;background:transparent;color:#fdf6e9;cursor:pointer;font-size:16px;opacity:.7");
+  x.onclick=()=>bar.remove();
+  bar.appendChild(msg); bar.appendChild(btn); bar.appendChild(x);
+  document.body.appendChild(bar);
 }
 
 /* ============================ search (text + voice) ============================ */
@@ -1926,6 +2078,7 @@ function updatePersistStatus(){
   ]);
   if(!ok){ renderImport(); return; }
   route();
+  maybeCheckDriveOnLoad();
 })();
 </script>
 </body>

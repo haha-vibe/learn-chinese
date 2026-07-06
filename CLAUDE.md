@@ -115,7 +115,7 @@ defenses, both added deliberately and worth preserving:
 - **`navigator.storage.persist()`** is requested on load by both apps (logged
   as `[page] storage.persist() -> …`). Browsers may decline; it reduces but
   does not eliminate eviction risk.
-- **Manual export/import backup** is the only reliable protection:
+- **Manual export/import backup** is the only reliable *offline* protection:
   `learnchinese.html` has a 進度備份 匯出/匯入 row on the setup screen
   (downloads `renhanzi-progress-YYYY-MM-DD.json`, schema
   `{app:"renhanzi-progress", version, exportedAt, students}`; import replaces
@@ -123,7 +123,61 @@ defenses, both added deliberately and worth preserving:
   buttons in the header (schema v2 `{app:"poems-read", version, exportedAt,
   viewed, games}` — `games` is the poem-game star/stamp progress; import is a
   union merge, v1 files without `games` still accepted). Both validate the
-  `app` field and reject foreign files.
+  `app` field and reject foreign files. Both apps' import logic is factored
+  into a standalone merge function (`mergeIncomingStudents` /
+  `mergeIncomingRead`) shared with Google Drive sync below, so the two entry
+  points can never drift apart on merge semantics.
+
+### Google Drive sync (optional)
+
+Chrome's account/profile sync does **not** cover a site's `localStorage`/
+IndexedDB (that's a hard platform fact, not a gap in this app), and
+`chrome.storage.sync` is extension-only — a plain webpage has no API into
+either. So cross-device sync here works by scripting the same backup JSON
+against the user's own **Google Drive** instead of a downloaded file:
+
+- **Mechanism**: Google Identity Services (`accounts.google.com/gsi/client`,
+  loaded lazily on first use only — never on page load, so offline/`file://`
+  use is unaffected) issues an in-memory OAuth access token via
+  `google.accounts.oauth2.initTokenClient` with the narrow
+  `drive.appdata` scope (access to files this app itself creates — not the
+  user's whole Drive). The sync payload is stored as one JSON file
+  (`renhanzi-progress-sync.json` / `poems-read-sync.json`) in Drive's
+  **`appDataFolder`**, a per-app space hidden from the user's normal Drive
+  view. No backend: every request is a direct `fetch()` from the page to
+  `googleapis.com`; the Drive file's own `fileId` and last-seen
+  `modifiedTime` are cached in `localStorage["driveSyncState"]` purely to
+  avoid a redundant list-search API call on every sync, not as a source of
+  truth.
+- **Trigger**: manual only, matching both apps' explicit-button style — a
+  ☁️ button next to 匯出/匯入 (💾/📥) calls `syncWithDrive()`, which pulls
+  (merging via the shared merge function above) if the remote is newer than
+  last seen, then pushes local state. On page load, `maybeCheckDriveOnLoad()`
+  silently checks (only if the user has connected at least once — tracked by
+  `localStorage["driveSyncEnabled"]`; a silent, no-popup token request) and
+  shows a dismissible bottom banner if Drive has something newer — it never
+  auto-merges or blocks load.
+- **Setup (one-time, per deployment, done by the site owner — not
+  scriptable from inside the app)**: create a Google Cloud project, enable
+  the Drive API, configure the OAuth consent screen for **Testing** mode
+  (not Production — avoids Google's verification review, which is
+  disproportionate for a personal/family tool), add the intended users'
+  Google accounts as test users (cap: 100), create a **Web application**
+  OAuth 2.0 Client ID with the deployed origin(s) as authorized JavaScript
+  origins, and paste that Client ID (not a secret — fine to commit) into the
+  `GOOGLE_CLIENT_ID` constant in both `learnchinese.html` and `poems.html`.
+  **Testing mode means sync only works for the allowlisted accounts** —
+  everyone else gets a Google verification error when they click the ☁️
+  button, but every other part of the app is completely unaffected. OAuth
+  also flatly refuses `file://` origins, so testing the sync feature
+  specifically requires the app to be served over http(s) (a local
+  `python3 -m http.server` or the real deployment), unlike the rest of the
+  app which is designed to run via `file://`.
+- **Platform note**: this was chosen over the browser's File System Access
+  API (auto-backup to an OS-synced folder) specifically because that API is
+  unimplemented on iOS in *any* browser (Apple mandates WebKit for every iOS
+  browser, and WebKit has never shipped the local-folder pickers) — Drive
+  sync works everywhere a browser can make an HTTPS request, iOS included.
 
 - **`localStorage["students"]`** — `{ "<name>": { stats, mastery, progress } }`
   - `stats[simp] = [seen, wrong]` — used for 弱字 ordering (weak-first sort).
