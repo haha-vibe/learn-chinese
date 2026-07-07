@@ -263,6 +263,10 @@
   .missed-py{font-style:italic;color:#1a4fd8;min-width:90px;}
   .missed-def{color:#444;font-size:14px;flex:1;}
 </style>
+<!-- 共用的 Google Drive 同步驅動（與 poems.html 共用）。刻意不加 defer：
+     須在本頁主腳本呼叫 maybeCheckDriveOnLoad() 前定義 window.DriveSync。
+     載入失敗（離線／單檔複製）只影響 ☁️ 同步按鈕，其餘功能不受影響。 -->
+<script src="drive-sync.js"></script>
 </head>
 <body class="notranslate">
 
@@ -3518,11 +3522,15 @@ function _backupStatus(msg, ok) {
   const el = document.getElementById('backupStatus');
   if (el) { el.textContent = msg; el.style.color = ok ? '#2f9e44' : '#c0392b'; }
 }
+/* v2：mastery 帶 pAt/tAt 時間戳（毫秒），合併時較新者勝。v1 檔仍可匯入。
+   檔案匯出與 Drive 同步共用此函式，兩邊的格式永遠一致。 */
+function buildProgressPayload() {
+  return { app: 'renhanzi-progress', version: 2, exportedAt: new Date().toISOString(), students: loadStudents() };
+}
 function exportProgress() {
-  const students = loadStudents();
-  const names = Object.keys(students);
+  const payload = buildProgressPayload();
+  const names = Object.keys(payload.students);
   if (!names.length) { _backupStatus('尚無進度可匯出', false); return; }
-  const payload = { app: 'renhanzi-progress', version: 1, exportedAt: new Date().toISOString(), students };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -3531,30 +3539,77 @@ function exportProgress() {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   _backupStatus('已匯出（' + names.join('、') + '）', true);
 }
-// 將備份檔（或 Drive 同步檔）內的 students 併入本機：依學生姓名整批取代
-// （非逐欄合併），因此預設會先跳出確認框列出將被取代的學生。供匯入檔案與
-// syncWithDrive() 共用，確保兩個入口的合併規則完全一致。
+// 將備份檔（或 Drive 同步檔）內的 students 併入本機，逐項合併（不整批取代，
+// 否則兩台裝置各自練習後，後同步的一方會把先同步那方的整段進度悄悄蓋掉）：
+//   mastery — 每字每模式比較 pAt/tAt 時間戳，較新者勝。這樣「答對後脫離
+//     弱字」（計數回到 ≥0）也是一次帶時間戳的修改，能正確傳播，不會被
+//     較舊的遠端副本復活。無時間戳的舊資料：來源方視為 exportedAt 當時
+//     的狀態，本機方視為 0（上古）。
+//   stats — [seen, wrong] 逐元素取最大（單調累計，max 永不丟數據）。
+//   progress — 依日期聯集；同日同級別逐元素取最大。
+// 供檔案匯入與 syncWithDrive() 共用，兩個入口的合併規則永遠一致。
 function mergeIncomingStudents(incomingStudents, exportedAt, opts) {
   opts = opts || {};
   const incoming = Object.keys(incomingStudents || {});
   if (!incoming.length) return { ok: false, msg: '備份檔內沒有學生資料' };
+  const fallbackAt = Date.parse(exportedAt || '') || 0;
   const existing = loadStudents();
-  const clashes = incoming.filter(n => existing[n]);
   if (!opts.silent) {
-    const msg = '將匯入 ' + incoming.length + ' 位學生（' + incoming.join('、') + '）。'
-      + (clashes.length ? '\n以下學生的現有進度將被取代：' + clashes.join('、') : '')
-      + '\n（來源時間：' + (exportedAt || '未知時間') + '）\n確定匯入？';
+    const clashes = incoming.filter(n => existing[n]);
+    const msg = '將合併 ' + incoming.length + ' 位學生（' + incoming.join('、') + '）。'
+      + (clashes.length ? '\n與現有進度重疊的學生將逐字合併，較新的紀錄生效：' + clashes.join('、') : '')
+      + '\n（來源時間：' + (exportedAt || '未知時間') + '）\n確定合併？';
     if (!confirm(msg)) return { ok: false, msg: '已取消匯入' };
   }
   for (const n of incoming) {
-    const s = incomingStudents[n] || {};
-    existing[n] = { stats: s.stats || {}, mastery: s.mastery || {}, progress: s.progress || {} };
-    if (!s.progress) delete existing[n].progress;
+    const inc = incomingStudents[n] || {};
+    if (!existing[n]) {
+      existing[n] = { stats: inc.stats || {}, mastery: inc.mastery || {}, progress: inc.progress || {} };
+      if (!inc.progress) delete existing[n].progress;
+      continue;
+    }
+    const cur = existing[n];
+    cur.stats = cur.stats || {};
+    cur.mastery = cur.mastery || {};
+    const im = inc.mastery || {};
+    for (const simp in im) {
+      const ie = im[simp] || {};
+      const ce = cur.mastery[simp] || (cur.mastery[simp] = {});
+      for (const k of ['p', 't']) {
+        if (typeof ie[k] !== 'number') continue;
+        const iAt = (typeof ie[k + 'At'] === 'number') ? ie[k + 'At'] : fallbackAt;
+        const cAt = (typeof ce[k + 'At'] === 'number') ? ce[k + 'At'] : 0;
+        if (typeof ce[k] !== 'number' || iAt > cAt) { ce[k] = ie[k]; ce[k + 'At'] = iAt; }
+      }
+    }
+    const ist = inc.stats || {};
+    for (const simp in ist) {
+      const a = ist[simp];
+      if (!Array.isArray(a)) continue;
+      const b = cur.stats[simp] || [0, 0];
+      cur.stats[simp] = [Math.max(b[0] | 0, a[0] | 0), Math.max(b[1] | 0, a[1] | 0)];
+    }
+    if (inc.progress) {
+      cur.progress = cur.progress || {};
+      for (const d in inc.progress) {
+        const ip = inc.progress[d];
+        if (!ip || typeof ip !== 'object') continue;
+        const cp = cur.progress[d];
+        if (!cp) { cur.progress[d] = ip; continue; }
+        for (const lvl in ip) {
+          const ia = ip[lvl], ca = cp[lvl];
+          if (!Array.isArray(ia)) continue;
+          cp[lvl] = Array.isArray(ca)
+            ? [Math.max(ca[0] | 0, ia[0] | 0), Math.max(ca[1] | 0, ia[1] | 0)]
+            : ia;
+        }
+      }
+    }
   }
   saveStudents(existing);
   refreshStudentList();
   renderStudentProgress(document.getElementById('studentId').value);
-  return { ok: true, msg: '已匯入 ' + incoming.length + ' 位學生', names: incoming };
+  return { ok: true, msg: '已合併 ' + incoming.length + ' 位學生', names: incoming };
 }
 async function onProgressFileSelected(e) {
   const f = e.target.files && e.target.files[0];
@@ -3571,156 +3626,71 @@ async function onProgressFileSelected(e) {
 }
 
 // ===== Google Drive 同步（選用）=====
-// 用 Google Identity Services 取得存取權杖，透過 Drive API 的
-// appDataFolder（本應用專屬、對使用者在 Drive 介面中隱藏的空間）讀寫一份
-// 與匯出檔格式完全相同的 JSON，藉此在裝置間同步進度。純前端、無後端：
-// 權杖只存於記憶體，重新整理頁面就需要重新取得（靜默或彈窗，視情況）；
-// Drive 上的 fileId／已知遠端修改時間存在 localStorage 以避免每次都重新
-// 搜尋檔案。GIS 函式庫延遲載入（首次呼叫才注入 <script>），離線開啟本頁
-// 不受影響，只有「同步」功能需要網路與這段程式碼。
-//
-// 設定方式（僅需一次，見 CLAUDE.md「Google Drive 同步」一節）：於 Google
-// Cloud Console 建立 OAuth 用戶端 ID，填入下方常數。Testing 模式下僅允許
-// Cloud Console 中列為測試使用者的 Google 帳號使用「☁️ 同步」；其他使用者
-// 點擊會看到 Google 的驗證錯誤，但這不影響本頁其餘功能。
+// 實作在共用的 drive-sync.js（與 poems.html 共用同一驅動）；本頁只提供
+// 應用層設定：檔名、狀態鍵、payload 的產生與合併——與檔案匯出／匯入共用
+// 同一組函式，因此 Drive 上的內容永遠等於匯出檔的格式。設定方式（OAuth
+// 用戶端 ID 等，僅需一次）見 CLAUDE.md「Google Drive 同步」一節。
+// drive-sync.js 未載入時（例如把本檔單獨複製到別處離線使用；OAuth 本來就
+// 拒絕 file:// 來源），☁️ 按鈕只會顯示提示，其餘功能完全不受影響。
 const GOOGLE_CLIENT_ID = '1050622494053-gi7a2hdvppkldut8ugfeejgk4qcm3dl6.apps.googleusercontent.com';
-const DRIVE_SYNC_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
-const DRIVE_SYNC_FILENAME = 'renhanzi-progress-sync.json';
-const DRIVE_SYNC_STATE_KEY = 'driveSyncState';       // {fileId, lastKnownRemoteTime}
-const DRIVE_SYNC_ENABLED_KEY = 'driveSyncEnabled';   // '1' once user has connected at least once
-
-let _gisReady = null;
-function loadGis() {
-  if (_gisReady) return _gisReady;
-  _gisReady = new Promise((resolve, reject) => {
-    if (window.google && window.google.accounts && window.google.accounts.oauth2) { resolve(); return; }
-    const s = document.createElement('script');
-    s.src = 'https://accounts.google.com/gsi/client';
-    s.async = true; s.defer = true;
-    s.onload = () => resolve();
-    s.onerror = () => reject(new Error('無法載入 Google 登入元件（需要網路連線）'));
-    document.head.appendChild(s);
-  });
-  return _gisReady;
-}
-function readDriveSyncState() { try { return JSON.parse(localStorage.getItem(DRIVE_SYNC_STATE_KEY) || '{}'); } catch (e) { return {}; } }
-function writeDriveSyncState(patch) { try { localStorage.setItem(DRIVE_SYNC_STATE_KEY, JSON.stringify({ ...readDriveSyncState(), ...patch })); } catch (e) {} }
-
-let _driveTokenClient = null;
-function getDriveToken(interactive) {
-  return new Promise((resolve) => {
-    if (!_driveTokenClient) {
-      _driveTokenClient = google.accounts.oauth2.initTokenClient({
-        client_id: GOOGLE_CLIENT_ID,
-        scope: DRIVE_SYNC_SCOPE,
-        callback: () => {},
-      });
-    }
-    _driveTokenClient.callback = (resp) => resolve(resp && resp.access_token ? resp.access_token : null);
-    try { _driveTokenClient.requestAccessToken({ prompt: interactive ? 'consent' : '' }); }
-    catch (e) { resolve(null); }
-  });
-}
-async function driveApi(token, path, opts) {
-  const res = await fetch('https://www.googleapis.com/drive/v3/' + path, {
-    ...opts,
-    headers: { ...(opts && opts.headers), Authorization: 'Bearer ' + token },
-  });
-  if (!res.ok) throw new Error('Drive API ' + res.status);
-  return res;
-}
-async function driveFindOrCreateFile(token) {
-  const state = readDriveSyncState();
-  if (state.fileId) {
-    try { await driveApi(token, 'files/' + state.fileId + '?fields=id'); return state.fileId; }
-    catch (e) { /* 檔案可能已被移除；改用下方重新搜尋／建立 */ }
-  }
-  const q = encodeURIComponent("name='" + DRIVE_SYNC_FILENAME + "'");
-  const listRes = await driveApi(token, 'files?spaces=appDataFolder&q=' + q + '&fields=files(id)');
-  const list = await listRes.json();
-  if (list.files && list.files.length) { writeDriveSyncState({ fileId: list.files[0].id }); return list.files[0].id; }
-  const initial = { app: 'renhanzi-progress', version: 1, exportedAt: new Date().toISOString(), students: {} };
-  const createRes = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
-    method: 'POST',
-    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'multipart/related; boundary=driveboundary' },
-    body: '--driveboundary\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'
-      + JSON.stringify({ name: DRIVE_SYNC_FILENAME, parents: ['appDataFolder'] })
-      + '\r\n--driveboundary\r\nContent-Type: application/json\r\n\r\n'
-      + JSON.stringify(initial) + '\r\n--driveboundary--',
-  });
-  if (!createRes.ok) throw new Error('Drive API ' + createRes.status);
-  const created = await createRes.json();
-  writeDriveSyncState({ fileId: created.id });
-  return created.id;
-}
-async function driveRemoteModifiedTime(token, fileId) {
-  const res = await driveApi(token, 'files/' + fileId + '?fields=modifiedTime');
-  return (await res.json()).modifiedTime;
-}
-async function drivePullPayload(token, fileId) {
-  const res = await driveApi(token, 'files/' + fileId + '?alt=media');
-  return res.json();
-}
-async function drivePushPayload(token, fileId, payload) {
-  const res = await fetch('https://www.googleapis.com/upload/drive/v3/files/' + fileId + '?uploadType=media', {
-    method: 'PATCH',
-    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
-  if (!res.ok) throw new Error('Drive API ' + res.status);
-  writeDriveSyncState({ fileId, lastKnownRemoteTime: await driveRemoteModifiedTime(token, fileId) });
-}
-
-async function syncWithDrive() {
-  _backupStatus('連接 Google Drive…', true);
-  try {
-    await loadGis();
-    const token = await getDriveToken(true);
-    if (!token) { _backupStatus('已取消 Google 登入', false); return; }
-    localStorage.setItem(DRIVE_SYNC_ENABLED_KEY, '1');
-    const fileId = await driveFindOrCreateFile(token);
-    const state = readDriveSyncState();
-    const remoteTime = await driveRemoteModifiedTime(token, fileId);
-    if (remoteTime && remoteTime !== state.lastKnownRemoteTime) {
-      const remote = await drivePullPayload(token, fileId);
-      if (remote && remote.app === 'renhanzi-progress' && remote.students && Object.keys(remote.students).length) {
-        mergeIncomingStudents(remote.students, remote.exportedAt);
+let _driveSync = null;
+function _getDriveSync() {
+  if (_driveSync) return _driveSync;
+  if (!window.DriveSync) return null;   // drive-sync.js 未載入
+  _driveSync = DriveSync({
+    clientId: GOOGLE_CLIENT_ID,
+    filename: 'renhanzi-progress-sync.json',
+    // 兩個 app 同源、共用 localStorage：狀態鍵必須帶 app 後綴，否則會互相
+    // 蓋掉對方的 fileId、進而把對方的 Drive 同步檔覆寫掉（曾發生）。
+    stateKey: 'driveSyncState.renhanzi',
+    enabledKey: 'driveSyncEnabled.renhanzi',
+    buildPayload: buildProgressPayload,
+    mergePayload: (j) => {
+      if (!j || j.app !== 'renhanzi-progress' || !j.students || typeof j.students !== 'object'
+          || !Object.keys(j.students).length) return { ok: false, msg: '' };
+      // silent：合併是逐項「較新者勝」，不會蓋掉本機較新的進度，毋須確認框
+      return mergeIncomingStudents(j.students, j.exportedAt, { silent: true });
+    },
+    // 時鐘檢查（clock-skew gate）用：列出 payload 內所有毫秒級時間戳
+    // （exportedAt + 每字每模式的 pAt/tAt）。stats 與 progress 走取最大值
+    // 合併、與時鐘無關；progress 的日期鍵是「本地日期」，跨時區解析可能
+    // 合法地落在未來，都不參與檢查。
+    collectTimestamps: (p) => {
+      const out = [Date.parse((p && p.exportedAt) || '') || 0];
+      const students = (p && p.students) || {};
+      for (const n in students) {
+        const m = (students[n] || {}).mastery || {};
+        for (const simp in m) {
+          const e = m[simp] || {};
+          if (typeof e.pAt === 'number') out.push(e.pAt);
+          if (typeof e.tAt === 'number') out.push(e.tAt);
+        }
       }
-    }
-    const payload = { app: 'renhanzi-progress', version: 1, exportedAt: new Date().toISOString(), students: loadStudents() };
-    await drivePushPayload(token, fileId, payload);
-    _backupStatus('已與 Google Drive 同步', true);
-  } catch (e) {
-    _backupStatus('同步失敗：' + (e && e.message || e), false);
-  }
+      return out;
+    },
+    status: (phase, info) => {
+      if (phase === 'connecting') _backupStatus('連接 Google Drive…', true);
+      else if (phase === 'canceled') _backupStatus('已取消 Google 登入', false);
+      else if (phase === 'synced') _backupStatus('已與 Google Drive 同步' + (info && info.mergeMsg ? '；' + info.mergeMsg : ''), true);
+      else if (phase === 'error') _backupStatus('同步失敗：' + ((info && info.message) || ''), false);
+      else if (phase === 'clock-skew') _backupStatus('同步已暫停：'
+        + (info.source === 'local'
+          ? '本機進度帶有未來的時間戳（裝置時鐘可能曾偏快或被調慢）'
+          : '雲端進度帶有未來的時間戳（另一台裝置的時鐘可能偏快）')
+        + '，超前約 ' + Math.ceil(info.aheadMs / 60000) + ' 分鐘。請校正裝置時間後再同步', false);
+    },
+    bannerText: '☁️ Google Drive 有其他裝置的較新進度',
+    bannerAction: '查看並匯入',
+    bannerLater: '稍後',
+  });
+  return _driveSync;
 }
-async function maybeCheckDriveOnLoad() {
-  if (localStorage.getItem(DRIVE_SYNC_ENABLED_KEY) !== '1') return; // 從未連過，別打擾使用者
-  try {
-    await loadGis();
-    const token = await getDriveToken(false);         // 靜默嘗試；沒有現成授權就放棄，不強迫跳出彈窗
-    if (!token) return;
-    const state = readDriveSyncState();
-    if (!state.fileId) return;
-    const remoteTime = await driveRemoteModifiedTime(token, state.fileId);
-    if (remoteTime && remoteTime !== state.lastKnownRemoteTime) showDriveUpdateBanner();
-  } catch (e) { /* 同步是附加功能，任何失敗都不應影響頁面載入 */ }
+function syncWithDrive() {
+  const d = _getDriveSync();
+  if (!d) { _backupStatus('同步元件（drive-sync.js）未載入，離線或單檔使用時無法同步', false); return; }
+  d.sync();
 }
-function showDriveUpdateBanner() {
-  if (document.getElementById('driveSyncBanner')) return;
-  const bar = document.createElement('div');
-  bar.id = 'driveSyncBanner';
-  bar.setAttribute('style', 'position:fixed;left:0;right:0;bottom:0;z-index:99999;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 16px;background:#2b2520;color:#fdf6e9;font:14px/1.4 system-ui,-apple-system,sans-serif;box-shadow:0 -2px 12px rgba(0,0,0,.25)');
-  const msg = document.createElement('span'); msg.textContent = '☁️ Google Drive 有其他裝置的較新進度';
-  const btn = document.createElement('button'); btn.textContent = '查看並匯入';
-  btn.setAttribute('style', 'border:0;border-radius:999px;padding:6px 16px;cursor:pointer;background:#f0a868;color:#2b2520;font:600 14px system-ui,sans-serif');
-  btn.onclick = () => { bar.remove(); syncWithDrive(); };
-  const x = document.createElement('button'); x.textContent = '✕'; x.title = '稍後';
-  x.setAttribute('style', 'border:0;background:transparent;color:#fdf6e9;cursor:pointer;font-size:16px;opacity:.7');
-  x.onclick = () => bar.remove();
-  bar.appendChild(msg); bar.appendChild(btn); bar.appendChild(x);
-  document.body.appendChild(bar);
-}
+function maybeCheckDriveOnLoad() { const d = _getDriveSync(); if (d) d.checkOnLoad(); }
 function ensureStudent(name) {
   const all = loadStudents();
   if (!all[name]) { all[name] = { stats: {}, mastery: {} }; saveStudents(all); }
@@ -3752,13 +3722,18 @@ function countFor(name, simp, key) {
 }
 function getCount(simp, key) { return countFor(currentStudent, simp, key); }
 function isLearned(simp, key) { return getCount(simp, key) >= COUNT_MAX; }   // ≥1 → 該模式不再隨機出現
-// 答對/答錯調整計數（夾在 [-5,1]），回傳調整前的值供 undo 還原
+// 答對/答錯調整計數（夾在 [-5,1]），回傳調整前的值供 undo 還原。
+// 每次寫入同時蓋上 pAt/tAt 時間戳（毫秒）：Drive 同步／檔案匯入以
+// 「每字每模式、時間戳較新者勝」合併，缺了時間戳，較舊的遠端副本會把
+// 剛脫離弱字的字又拉回去（合併無從知道哪邊是新的）。bumpCount 與
+// setCountRaw（undo 還原走這裡）是 mastery 計數僅有的兩個寫入點。
 function bumpCount(simp, key, delta) {
   let prev = 0;
   _mutateStudent(s => {
     const e = s.mastery[simp] || {};
     prev = (typeof e[key] === 'number') ? e[key] : 0;
     e[key] = Math.max(COUNT_MIN, Math.min(COUNT_MAX, prev + delta));
+    e[key + 'At'] = Date.now();
     s.mastery[simp] = e;
   });
   return prev;
@@ -3767,6 +3742,7 @@ function setCountRaw(simp, key, val) {
   _mutateStudent(s => {
     const e = s.mastery[simp] || {};
     e[key] = val;
+    e[key + 'At'] = Date.now();
     s.mastery[simp] = e;
   });
 }

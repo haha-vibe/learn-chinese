@@ -14,10 +14,11 @@
  *
  * Bump CACHE when you want to force-drop old caches.
  */
-const CACHE = 'learn-chinese-v12';
+const CACHE = 'learn-chinese-v13';
 const CORE_ASSETS = [
   './learnchinese.html',
   './poems.html',
+  './drive-sync.js',
   './hanzi/tps-dictionary.json',
   './hanzi/cedict-supplement.json',
   './poems/poems-g1.json',

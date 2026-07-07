@@ -34,6 +34,7 @@ scripts live in its own subfolder (`hanzi/`, `poems/`).
 | `poems.html` | The 小学古诗 app — single file (root). See "Poem media system" below. |
 | `sw.js` | Shared service worker; caches both apps' shells + subfolder data (root). |
 | `sw-updates.js` | Data-update detection half of the SW (bytes-as-truth check); loaded by `sw.js` via `importScripts`, shares its globals. Never add it to `CORE_ASSETS` — the SW registration caches it. |
+| `drive-sync.js` | Shared Google-Drive sync driver (root); loaded by both pages via a plain `<script src>` (no `defer` — must define `window.DriveSync` before the pages' inline boot code runs). Payload-agnostic: each page passes an adapter (`filename`, per-app `stateKey`/`enabledKey`, `buildPayload`/`mergePayload` — the same functions its file export/import uses, plus status/banner strings). IS in `CORE_ASSETS`. |
 | `hanzi/build-dict.py` | Offline script to (re)build the dictionary data (reads `../learnchinese.html`). |
 | `hanzi/tps-dictionary.json` | Generated dictionary the app consumes (readings, defs, examples, frequency rank, graded example words). |
 | `hanzi/cedict-supplement.json` | Supplemental CC-CEDICT entries. |
@@ -43,7 +44,13 @@ Each app is intentionally **one HTML file**: easy to share, host anywhere, or
 run offline. Prefer keeping it that way over splitting into modules. The
 shared files are `sw.js` + `sw-updates.js` (browsers forbid inline/`blob:` SW
 registration, so the worker must be separate; its update-check half is split
-out into `sw-updates.js`); registration lives inline in each page's `<head>`.
+out into `sw-updates.js`) and `drive-sync.js` (network-only functionality —
+OAuth refuses `file://` anyway — previously duplicated in both pages, where
+it had already diverged and grown a state-key collision bug; each page
+degrades gracefully to a hint on the ☁️ button if the file is missing);
+SW registration lives inline in each page's `<head>`. The dividing line for
+future extractions: **offline-capable features stay inline; shared
+network-only features may live in a common file.**
 
 ## Offline & auto-update (`sw.js`)
 
@@ -117,16 +124,31 @@ defenses, both added deliberately and worth preserving:
   does not eliminate eviction risk.
 - **Manual export/import backup** is the only reliable *offline* protection:
   `learnchinese.html` has a 進度備份 匯出/匯入 row on the setup screen
-  (downloads `renhanzi-progress-YYYY-MM-DD.json`, schema
-  `{app:"renhanzi-progress", version, exportedAt, students}`; import replaces
-  same-named students after a confirm listing clashes). `poems.html` has 💾/📥
-  buttons in the header (schema v2 `{app:"poems-read", version, exportedAt,
-  viewed, games}` — `games` is the poem-game star/stamp progress; import is a
-  union merge, v1 files without `games` still accepted). Both validate the
-  `app` field and reject foreign files. Both apps' import logic is factored
-  into a standalone merge function (`mergeIncomingStudents` /
-  `mergeIncomingRead`) shared with Google Drive sync below, so the two entry
-  points can never drift apart on merge semantics.
+  (downloads `renhanzi-progress-YYYY-MM-DD.json`, schema v2
+  `{app:"renhanzi-progress", version, exportedAt, students}`). `poems.html`
+  has 💾/📥 buttons in the header (schema v3 `{app:"poems-read", version,
+  exportedAt, viewed, viewedMeta, games}` — `games` is the poem-game
+  star/stamp progress). Both validate the `app` field and reject foreign
+  files; older-version files are still accepted (see merge fallback below).
+  Both apps' import logic is factored into a standalone merge function
+  (`mergeIncomingStudents` / `mergeIncomingRead`) shared with Google Drive
+  sync below, so the two entry points can never drift apart on merge
+  semantics.
+- **Merges are per-item newest-wins, not add-only/replace** — this is what
+  makes *removals* sync correctly (un-marking a poem as read; a character
+  leaving 弱字 when its count recovers to ≥0). Add-only merging would
+  resurrect them from any older copy, and wholesale replacement would clobber
+  whichever device synced first. Concretely: every mastery count write in
+  `learnchinese.html` stamps `pAt`/`tAt` (ms; the only write points are
+  `bumpCount`/`setCountRaw` — keep it that way), and every read-status change
+  in `poems.html` goes through `setViewed`, which stamps
+  `localStorage["poems.viewedMeta.v1"]` `{id:{on,at}}` (with `on:false` as a
+  tombstone; the legacy `poems.viewed.v1` id array is still maintained for
+  rendering and backward compat). Merge rules: mastery per char per mode by
+  newer stamp; viewed per poem by newer stamp; `stats`/`progress`/`games` are
+  monotone counters merged by element-wise max. Data from old-format files
+  without stamps is treated as stamped at the file's `exportedAt` (local
+  unstamped data counts as 0/ancient).
 
 ### Google Drive sync (optional)
 
@@ -136,7 +158,13 @@ IndexedDB (that's a hard platform fact, not a gap in this app), and
 either. So cross-device sync here works by scripting the same backup JSON
 against the user's own **Google Drive** instead of a downloaded file:
 
-- **Mechanism**: Google Identity Services (`accounts.google.com/gsi/client`,
+- **Mechanism**: implemented once in the shared **`drive-sync.js`**
+  (`window.DriveSync(cfg)` → `{sync, checkOnLoad}`); each page passes a small
+  adapter — `filename`, per-app state keys, `buildPayload`/`mergePayload`
+  (the *same* functions its file export/import uses, so the Drive copy is
+  always format-identical to the downloaded backup and merge semantics can't
+  drift between entry points), and status/banner strings in the page's own
+  language. Google Identity Services (`accounts.google.com/gsi/client`,
   loaded lazily on first use only — never on page load, so offline/`file://`
   use is unaffected) issues an in-memory OAuth access token via
   `google.accounts.oauth2.initTokenClient` with the narrow
@@ -144,19 +172,38 @@ against the user's own **Google Drive** instead of a downloaded file:
   user's whole Drive). The sync payload is stored as one JSON file
   (`renhanzi-progress-sync.json` / `poems-read-sync.json`) in Drive's
   **`appDataFolder`**, a per-app space hidden from the user's normal Drive
-  view. No backend: every request is a direct `fetch()` from the page to
+  view. No backend: every request is a direct `fetch()` to
   `googleapis.com`; the Drive file's own `fileId` and last-seen
-  `modifiedTime` are cached in `localStorage["driveSyncState"]` purely to
-  avoid a redundant list-search API call on every sync, not as a source of
-  truth.
+  `modifiedTime` are cached in `localStorage["driveSyncState.renhanzi"]` /
+  `["driveSyncState.poems"]` purely to avoid a redundant list-search API
+  call on every sync, not as a source of truth. **These keys (and
+  `driveSyncEnabled.*`) must stay unique per app**: both pages share one
+  origin and therefore one localStorage — when they briefly shared a single
+  `driveSyncState` key, each app adopted the other's `fileId` and clobbered
+  the other's Drive file.
 - **Trigger**: manual only, matching both apps' explicit-button style — a
   ☁️ button next to 匯出/匯入 (💾/📥) calls `syncWithDrive()`, which pulls
   (merging via the shared merge function above) if the remote is newer than
   last seen, then pushes local state. On page load, `maybeCheckDriveOnLoad()`
   silently checks (only if the user has connected at least once — tracked by
-  `localStorage["driveSyncEnabled"]`; a silent, no-popup token request) and
+  `localStorage["driveSyncEnabled.<app>"]`; a silent, no-popup token request) and
   shows a dismissible bottom banner if Drive has something newer — it never
   auto-merges or blocks load.
+- **Clock-skew gate**: the newest-wins merge trusts device wall clocks, so
+  the driver refuses to sync when timestamps look impossible. Before any
+  network work it scans the local payload (via the adapter's
+  `collectTimestamps` — ms stamps only: `pAt`/`tAt`, `viewedMeta.at`,
+  `exportedAt`; max-merged fields and local-date keys are exempt) for stamps
+  more than 5 minutes in this device's future (= clock was set back, or ran
+  fast earlier) and blocks the push. After pulling it applies the same check
+  to the *remote* payload and blocks both merge and push — that's what
+  quarantines a clock-*ahead* peer, which cannot detect its own fault
+  locally. Status phase `clock-skew` `{source:'local'|'remote', aheadMs}`;
+  each page renders the message. Known limitation: a device whose clock ran
+  fast and was then corrected keeps its future stamps until wall time
+  catches up, so its own gate blocks it that whole while — if that bites in
+  practice, the fix is a deliberate repair action (clamp future stamps to
+  now), not loosening the gate.
 - **Setup (one-time, per deployment, done by the site owner — not
   scriptable from inside the app)**: create a Google Cloud project, enable
   the Drive API, configure the OAuth consent screen for **Testing** mode
@@ -181,9 +228,11 @@ against the user's own **Google Drive** instead of a downloaded file:
 
 - **`localStorage["students"]`** — `{ "<name>": { stats, mastery, progress } }`
   - `stats[simp] = [seen, wrong]` — used for 弱字 ordering (weak-first sort).
-  - `mastery[simp] = { p: <count>, t: <count> }` — correctness count per mode
-    (`p` = practice, `t` = quiz). Answer right → `+1`, wrong → `-1`, clamped to
-    **`[-5, 1]`** (`COUNT_MIN`/`COUNT_MAX`).
+  - `mastery[simp] = { p: <count>, t: <count>, pAt: <ms>, tAt: <ms> }` —
+    correctness count per mode (`p` = practice, `t` = quiz) plus the
+    last-modified stamp per mode (powers the newest-wins sync merge; absent on
+    entries untouched since the feature landed). Answer right → `+1`, wrong →
+    `-1`, clamped to **`[-5, 1]`** (`COUNT_MIN`/`COUNT_MAX`).
     - count `≥ 1` → "learned" for that mode (`isLearned`); removed from random
       selection (sequential mode still shows it).
     - count `< 0` → "weak" (shown in the 需加強 list and pulled by 弱字 mode).
