@@ -903,6 +903,307 @@
       ]
     },
     {
+      "id": "g7u-05-tianjingshaqiusi",
+      "title": "天净沙·秋思",
+      "titlePinyin": "tiān jìng shā · qiū sī",
+      "titleEn": "Autumn Thoughts (to the tune Tianjingsha)",
+      "author": "马致远",
+      "dynasty": "元",
+      "grade": 7,
+      "volume": "上",
+      "lines": [
+        {
+          "text": "枯藤老树昏鸦，",
+          "pinyin": "kū téng lǎo shù hūn yā",
+          "zh": "枯萎的藤缠着老树，黄昏的乌鸦栖在枝头，",
+          "en": "Withered vines, an old tree, crows at dusk;",
+          "rhetoric": [
+            "image-listing"
+          ]
+        },
+        {
+          "text": "小桥流水人家，",
+          "pinyin": "xiǎo qiáo liú shuǐ rén jiā",
+          "zh": "小桥下流水潺潺，桥边住着人家，",
+          "en": "a little bridge, flowing water, someone’s home;",
+          "rhetoric": [
+            "image-listing"
+          ]
+        },
+        {
+          "text": "古道西风瘦马。",
+          "pinyin": "gǔ dào xī fēng shòu mǎ",
+          "zh": "荒凉的古道上，西风中走着一匹瘦马。",
+          "en": "an ancient road, the west wind, a lean horse.",
+          "rhetoric": [
+            "image-listing"
+          ]
+        },
+        {
+          "text": "夕阳西下，",
+          "pinyin": "xī yáng xī xià",
+          "zh": "夕阳向西缓缓落下，",
+          "en": "The evening sun sinks westward —"
+        },
+        {
+          "text": "断肠人在天涯。",
+          "pinyin": "duàn cháng rén zài tiān yá",
+          "zh": "伤心断肠的游子还漂泊在天涯。",
+          "en": "and the heartbroken traveler is still at the edge of the world."
+        }
+      ],
+      "chars": [
+        {
+          "char": "天",
+          "pinyin": "tiān",
+          "zh": "天净沙，曲牌名。",
+          "en": "(tune title)"
+        },
+        {
+          "char": "净",
+          "pinyin": "jìng",
+          "zh": "天净沙。",
+          "en": "(tune title)"
+        },
+        {
+          "char": "沙",
+          "pinyin": "shā",
+          "zh": "天净沙。",
+          "en": "(tune title)"
+        },
+        {
+          "char": "秋",
+          "pinyin": "qiū",
+          "zh": "秋天。",
+          "en": "autumn"
+        },
+        {
+          "char": "思",
+          "pinyin": "sī",
+          "zh": "思绪。",
+          "en": "thoughts"
+        },
+        {
+          "char": "枯",
+          "pinyin": "kū",
+          "zh": "干枯的。",
+          "en": "withered"
+        },
+        {
+          "char": "藤",
+          "pinyin": "téng",
+          "zh": "藤蔓。",
+          "en": "vine"
+        },
+        {
+          "char": "老",
+          "pinyin": "lǎo",
+          "zh": "苍老的。",
+          "en": "old"
+        },
+        {
+          "char": "树",
+          "pinyin": "shù",
+          "zh": "树。",
+          "en": "tree"
+        },
+        {
+          "char": "昏",
+          "pinyin": "hūn",
+          "zh": "黄昏时的。",
+          "en": "(at) dusk"
+        },
+        {
+          "char": "鸦",
+          "pinyin": "yā",
+          "zh": "乌鸦。",
+          "en": "crow"
+        },
+        {
+          "char": "小",
+          "pinyin": "xiǎo",
+          "zh": "小的。",
+          "en": "little"
+        },
+        {
+          "char": "桥",
+          "pinyin": "qiáo",
+          "zh": "桥。",
+          "en": "bridge"
+        },
+        {
+          "char": "流",
+          "pinyin": "liú",
+          "zh": "流动的。",
+          "en": "flowing"
+        },
+        {
+          "char": "水",
+          "pinyin": "shuǐ",
+          "zh": "水。",
+          "en": "water"
+        },
+        {
+          "char": "人",
+          "pinyin": "rén",
+          "zh": "人家：住户。",
+          "en": "people"
+        },
+        {
+          "char": "家",
+          "pinyin": "jiā",
+          "zh": "人家。",
+          "en": "home"
+        },
+        {
+          "char": "古",
+          "pinyin": "gǔ",
+          "zh": "古老的。",
+          "en": "ancient"
+        },
+        {
+          "char": "道",
+          "pinyin": "dào",
+          "zh": "道路。",
+          "en": "road"
+        },
+        {
+          "char": "西",
+          "pinyin": "xī",
+          "zh": "西风：秋风。",
+          "en": "west"
+        },
+        {
+          "char": "风",
+          "pinyin": "fēng",
+          "zh": "风。",
+          "en": "wind"
+        },
+        {
+          "char": "瘦",
+          "pinyin": "shòu",
+          "zh": "瘦弱的。",
+          "en": "lean"
+        },
+        {
+          "char": "马",
+          "pinyin": "mǎ",
+          "zh": "马。",
+          "en": "horse"
+        },
+        {
+          "char": "夕",
+          "pinyin": "xī",
+          "zh": "夕阳。",
+          "en": "evening"
+        },
+        {
+          "char": "阳",
+          "pinyin": "yáng",
+          "zh": "太阳。",
+          "en": "sun"
+        },
+        {
+          "char": "下",
+          "pinyin": "xià",
+          "zh": "落下。",
+          "en": "to set"
+        },
+        {
+          "char": "断",
+          "pinyin": "duàn",
+          "zh": "断肠：形容悲伤到极点。",
+          "en": "(断肠) heartbroken"
+        },
+        {
+          "char": "肠",
+          "pinyin": "cháng",
+          "zh": "断肠。",
+          "en": "(断肠) heartbroken"
+        },
+        {
+          "char": "在",
+          "pinyin": "zài",
+          "zh": "在。",
+          "en": "to be at"
+        },
+        {
+          "char": "涯",
+          "pinyin": "yá",
+          "zh": "天涯：天边极远的地方。",
+          "en": "(天涯) the world’s edge"
+        }
+      ],
+      "notes": {
+        "background": {
+          "zh": "马致远（约1250—1321以后），号东篱，元代戏曲家、散曲家，\"元曲四大家\"之一。这首小令被誉为\"秋思之祖\"，仅28字写尽游子秋日羁旅之愁。",
+          "en": "Ma Zhiyuan (c. 1250–after 1321), one of the \"Four Masters of Yuan drama,\" wrote this tiny sanqu lyric praised as \"the ancestor of autumn laments\" — 28 characters that exhaust a wanderer’s autumn homesickness."
+        },
+        "culture": {
+          "zh": "《天净沙》是曲牌名，\"秋思\"是题目。前三句纯用名词意象排列（\"列锦\"），九种景物不着一个动词，全靠意象叠加成画。",
+          "en": "\"Tianjingsha\" is the tune title, \"Autumn Thoughts\" the subject. The first three lines are pure noun-images — nine sights with not a single verb — stacked like a scroll painting (the device called \"brocade array\")."
+        },
+        "rhetoric": {
+          "zh": "前三句为经典的列锦（意象并置）：枯藤、老树、昏鸦的萧瑟与小桥、流水、人家的温馨互相衬托，再以古道、西风、瘦马收束到游子自身，末句\"断肠\"直抒胸臆。",
+          "en": "The three image-list lines juxtapose desolation (vines, old tree, crows) against warmth (bridge, stream, home) as mutual foils, narrowing to the traveler himself (road, wind, lean horse) before the last line names the heartbreak outright."
+        }
+      },
+      "sandhi": [
+        {
+          "text": "老树",
+          "rule": "半上声",
+          "base": "lǎo",
+          "read": "lǎo",
+          "value": "211",
+          "markChange": false,
+          "where": "枯藤老树昏鸦，",
+          "pos": 2,
+          "zh": "\"老\"是上声，在非上声\"树\"前读\"半上\"（调值211），拼音不变：lǎo。",
+          "en": "老 (third tone) is shortened to a half-third tone (pitch 211) before the non-third-tone 树; the written pinyin stays lǎo."
+        },
+        {
+          "text": "小桥",
+          "rule": "半上声",
+          "base": "xiǎo",
+          "read": "xiǎo",
+          "value": "211",
+          "markChange": false,
+          "where": "小桥流水人家，",
+          "pos": 0,
+          "zh": "\"小\"是上声，在非上声\"桥\"前读\"半上\"（调值211），拼音不变：xiǎo。",
+          "en": "小 (third tone) is shortened to a half-third tone (pitch 211) before the non-third-tone 桥; the written pinyin stays xiǎo."
+        },
+        {
+          "text": "水人",
+          "rule": "半上声",
+          "base": "shuǐ",
+          "read": "shuǐ",
+          "value": "211",
+          "markChange": false,
+          "where": "小桥流水人家，",
+          "pos": 3,
+          "zh": "\"水\"是上声，在非上声\"人\"前读\"半上\"（调值211），拼音不变：shuǐ。",
+          "en": "水 (third tone) is shortened to a half-third tone (pitch 211) before the non-third-tone 人; the written pinyin stays shuǐ."
+        },
+        {
+          "text": "古道",
+          "rule": "半上声",
+          "base": "gǔ",
+          "read": "gǔ",
+          "value": "211",
+          "markChange": false,
+          "where": "古道西风瘦马。",
+          "pos": 0,
+          "zh": "\"古\"是上声，在非上声\"道\"前读\"半上\"（调值211），拼音不变：gǔ。",
+          "en": "古 (third tone) is shortened to a half-third tone (pitch 211) before the non-third-tone 道; the written pinyin stays gǔ."
+        }
+      ],
+      "tags": [
+        "homesick",
+        "season-autumn"
+      ]
+    },
+    {
       "id": "g7d-02-mulanci",
       "title": "木兰辞",
       "titlePinyin": "mù lán cí",
@@ -6141,6 +6442,1914 @@
       "tags": [
         "moon",
         "insight"
+      ]
+    },
+    {
+      "id": "g7d-06-dengyouzhoutaige",
+      "title": "登幽州台歌",
+      "titlePinyin": "dēng yōu zhōu tái gē",
+      "titleEn": "On Climbing Youzhou Tower",
+      "author": "陈子昂",
+      "dynasty": "唐",
+      "grade": 7,
+      "volume": "下",
+      "lines": [
+        {
+          "text": "前不见古人，",
+          "pinyin": "qián bù jiàn gǔ rén",
+          "zh": "向前看不见古代那些礼贤下士的明君，",
+          "en": "Ahead, I cannot see the sage-kings of old;",
+          "rhetoric": [
+            "parallelism"
+          ]
+        },
+        {
+          "text": "后不见来者。",
+          "pinyin": "hòu bù jiàn lái zhě",
+          "zh": "向后望不到后世的贤明之主。",
+          "en": "behind, I cannot see the worthies yet to come.",
+          "rhetoric": [
+            "parallelism"
+          ]
+        },
+        {
+          "text": "念天地之悠悠，",
+          "pinyin": "niàn tiān dì zhī yōu yōu",
+          "zh": "想到天地如此苍茫辽阔、亘古无穷，",
+          "en": "I think of heaven and earth, vast and everlasting,"
+        },
+        {
+          "text": "独怆然而涕下！",
+          "pinyin": "dú chuàng rán ér tì xià",
+          "zh": "独自悲伤感慨，忍不住流下眼泪！",
+          "en": "and alone, overcome with grief, my tears fall."
+        }
+      ],
+      "chars": [
+        {
+          "char": "登",
+          "pinyin": "dēng",
+          "zh": "登上。",
+          "en": "to climb"
+        },
+        {
+          "char": "幽",
+          "pinyin": "yōu",
+          "zh": "幽州，古地名，在今北京一带。",
+          "en": "(place) Youzhou"
+        },
+        {
+          "char": "州",
+          "pinyin": "zhōu",
+          "zh": "幽州。",
+          "en": "(place)"
+        },
+        {
+          "char": "台",
+          "pinyin": "tái",
+          "zh": "幽州台，即蓟北楼，燕昭王黄金台故址。",
+          "en": "terrace"
+        },
+        {
+          "char": "歌",
+          "pinyin": "gē",
+          "zh": "诗体的一种。",
+          "en": "song"
+        },
+        {
+          "char": "前",
+          "pinyin": "qián",
+          "zh": "向前。",
+          "en": "ahead"
+        },
+        {
+          "char": "不",
+          "pinyin": "bù",
+          "zh": "不。",
+          "en": "not"
+        },
+        {
+          "char": "见",
+          "pinyin": "jiàn",
+          "zh": "看见。",
+          "en": "to see"
+        },
+        {
+          "char": "古",
+          "pinyin": "gǔ",
+          "zh": "古人：古代礼贤下士的贤君。",
+          "en": "the ancients"
+        },
+        {
+          "char": "人",
+          "pinyin": "rén",
+          "zh": "人。",
+          "en": "men"
+        },
+        {
+          "char": "后",
+          "pinyin": "hòu",
+          "zh": "向后。",
+          "en": "behind"
+        },
+        {
+          "char": "来",
+          "pinyin": "lái",
+          "zh": "来者：后世的贤君。",
+          "en": "to come"
+        },
+        {
+          "char": "者",
+          "pinyin": "zhě",
+          "zh": "……的人。",
+          "en": "those who"
+        },
+        {
+          "char": "念",
+          "pinyin": "niàn",
+          "zh": "想到。",
+          "en": "to think of"
+        },
+        {
+          "char": "天",
+          "pinyin": "tiān",
+          "zh": "天。",
+          "en": "heaven"
+        },
+        {
+          "char": "地",
+          "pinyin": "dì",
+          "zh": "地。",
+          "en": "earth"
+        },
+        {
+          "char": "之",
+          "pinyin": "zhī",
+          "zh": "的。",
+          "en": "(particle)"
+        },
+        {
+          "char": "悠",
+          "pinyin": "yōu",
+          "zh": "悠悠：辽阔久远的样子。",
+          "en": "(悠悠) vast and enduring"
+        },
+        {
+          "char": "独",
+          "pinyin": "dú",
+          "zh": "独自。",
+          "en": "alone"
+        },
+        {
+          "char": "怆",
+          "pinyin": "chuàng",
+          "zh": "怆然：悲伤的样子。",
+          "en": "(怆然) grieved"
+        },
+        {
+          "char": "然",
+          "pinyin": "rán",
+          "zh": "……的样子。",
+          "en": "(adverbial suffix)"
+        },
+        {
+          "char": "而",
+          "pinyin": "ér",
+          "zh": "而。",
+          "en": "and"
+        },
+        {
+          "char": "涕",
+          "pinyin": "tì",
+          "zh": "眼泪。",
+          "en": "tears"
+        },
+        {
+          "char": "下",
+          "pinyin": "xià",
+          "zh": "落下。",
+          "en": "to fall"
+        }
+      ],
+      "notes": {
+        "background": {
+          "zh": "陈子昂（661—702），初唐诗文革新的先驱。武则天万岁通天元年（696），他随军北征、屡献奇计不被采纳，反遭贬抑，登蓟北楼（幽州台，燕昭王为招贤纳士所筑黄金台故址）慨然而作此诗。",
+          "en": "Chen Zi’ang (661–702), pioneer of the early-Tang poetic reform, wrote this in 696 after his counsel on a northern campaign was repeatedly rejected. He climbed the Youzhou terrace — site of the ancient Golden Terrace built by King Zhao of Yan to attract worthy men — and burst into this lament."
+        },
+        "culture": {
+          "zh": "幽州台即黄金台，战国燕昭王置千金于台上延请天下贤士，是\"礼贤下士\"的象征——\"前不见古人\"正是说再无燕昭王这样的君主。此诗句式长短参差，破了绝句格律，读来苍劲奔放。",
+          "en": "The terrace symbolizes rulers who honored talent: King Zhao once set gold upon it to summon the wise. \"Ahead, I cannot see the ancients\" mourns that no such ruler remains. The uneven line lengths break regular meter, giving the poem its rugged, surging breath."
+        },
+        "rhetoric": {
+          "zh": "前两句对举\"前／后\"、\"古人／来者\"，时间上下求索而两头皆空；后两句以天地之\"悠悠\"反衬人生之短促孤独，情感直泻而出。",
+          "en": "The opening couplet sets \"ahead/behind\" and \"ancients/those to come\" in strict parallel — searching all of time and finding both directions empty; the vastness of heaven and earth then dwarfs the single grieving figure."
+        }
+      },
+      "sandhi": [
+        {
+          "text": "不见",
+          "rule": "不字变调",
+          "base": "bù",
+          "read": "bú",
+          "value": "35",
+          "markChange": true,
+          "where": "前不见古人，",
+          "pos": 1,
+          "zh": "\"不\"在去声\"见\"前变读阳平（第二声）：bù→bú。",
+          "en": "不 before the fourth-tone 见 changes to second tone: bù → bú."
+        },
+        {
+          "text": "古人",
+          "rule": "半上声",
+          "base": "gǔ",
+          "read": "gǔ",
+          "value": "211",
+          "markChange": false,
+          "where": "前不见古人，",
+          "pos": 3,
+          "zh": "\"古\"是上声，在非上声\"人\"前读\"半上\"（调值211），拼音不变：gǔ。",
+          "en": "古 (third tone) is shortened to a half-third tone (pitch 211) before the non-third-tone 人; the written pinyin stays gǔ."
+        },
+        {
+          "text": "不见",
+          "rule": "不字变调",
+          "base": "bù",
+          "read": "bú",
+          "value": "35",
+          "markChange": true,
+          "where": "后不见来者。",
+          "pos": 1,
+          "zh": "\"不\"在去声\"见\"前变读阳平（第二声）：bù→bú。",
+          "en": "不 before the fourth-tone 见 changes to second tone: bù → bú."
+        },
+        {
+          "text": "后不",
+          "rule": "半去声",
+          "base": "hòu",
+          "read": "hòu",
+          "value": "53",
+          "markChange": false,
+          "where": "后不见来者。",
+          "pos": 0,
+          "zh": "\"后\"是去声，在去声\"不\"前读\"半去\"（调值53），拼音不变：hòu。",
+          "en": "后 (fourth tone) is shortened to a half-fourth tone (pitch 53) before the fourth-tone 不; the written pinyin stays hòu."
+        },
+        {
+          "text": "涕下",
+          "rule": "半去声",
+          "base": "tì",
+          "read": "tì",
+          "value": "53",
+          "markChange": false,
+          "where": "独怆然而涕下！",
+          "pos": 4,
+          "zh": "\"涕\"是去声，在去声\"下\"前读\"半去\"（调值53），拼音不变：tì。",
+          "en": "涕 (fourth tone) is shortened to a half-fourth tone (pitch 53) before the fourth-tone 下; the written pinyin stays tì."
+        }
+      ],
+      "tags": [
+        "insight"
+      ]
+    },
+    {
+      "id": "g7d-07-linjiangxian",
+      "title": "临江仙·滚滚长江东逝水",
+      "titlePinyin": "lín jiāng xiān · gǔn gǔn cháng jiāng dōng shì shuǐ",
+      "titleEn": "Immortal by the River",
+      "author": "杨慎",
+      "dynasty": "明",
+      "grade": 7,
+      "volume": "下",
+      "lines": [
+        {
+          "text": "滚滚长江东逝水，",
+          "pinyin": "gǔn gǔn cháng jiāng dōng shì shuǐ",
+          "zh": "滚滚长江向东流去，",
+          "en": "On and on the Great River rolls, racing east away;",
+          "rhetoric": [
+            "metaphor-analogy"
+          ]
+        },
+        {
+          "text": "浪花淘尽英雄。",
+          "pinyin": "làng huā táo jìn yīng xióng",
+          "zh": "多少英雄像翻飞的浪花般消逝。",
+          "en": "its waves have washed away all the heroes.",
+          "rhetoric": [
+            "metaphor-analogy"
+          ]
+        },
+        {
+          "text": "是非成败转头空。",
+          "pinyin": "shì fēi chéng bài zhuǎn tóu kōng",
+          "zh": "是非成败，转眼之间都成了空。",
+          "en": "Right and wrong, triumph and defeat — turn your head and all is void."
+        },
+        {
+          "text": "青山依旧在，",
+          "pinyin": "qīng shān yī jiù zài",
+          "zh": "只有青山依然矗立，",
+          "en": "Only the green hills remain as ever,"
+        },
+        {
+          "text": "几度夕阳红。",
+          "pinyin": "jǐ dù xī yáng hóng",
+          "zh": "一次次映照着夕阳的余晖。",
+          "en": "reddened by how many setting suns."
+        },
+        {
+          "text": "白发渔樵江渚上，",
+          "pinyin": "bái fà yú qiáo jiāng zhǔ shàng",
+          "zh": "江中沙洲上白发的渔翁樵夫，",
+          "en": "White-haired fishermen and woodcutters on the river isles"
+        },
+        {
+          "text": "惯看秋月春风。",
+          "pinyin": "guàn kàn qiū yuè chūn fēng",
+          "zh": "早已看惯了秋月和春风。",
+          "en": "have long grown used to autumn moons and spring winds."
+        },
+        {
+          "text": "一壶浊酒喜相逢。",
+          "pinyin": "yī hú zhuó jiǔ xǐ xiāng féng",
+          "zh": "一壶浊酒里，相逢便是欢喜。",
+          "en": "A jug of rough wine, and a happy meeting —"
+        },
+        {
+          "text": "古今多少事，",
+          "pinyin": "gǔ jīn duō shǎo shì",
+          "zh": "古往今来多少大事，",
+          "en": "how many affairs of past and present"
+        },
+        {
+          "text": "都付笑谈中。",
+          "pinyin": "dōu fù xiào tán zhōng",
+          "zh": "都不过成为笑谈的话题。",
+          "en": "are all given over to laughter and talk."
+        }
+      ],
+      "chars": [
+        {
+          "char": "临",
+          "pinyin": "lín",
+          "zh": "临江仙，词牌名。",
+          "en": "(tune title)"
+        },
+        {
+          "char": "江",
+          "pinyin": "jiāng",
+          "zh": "江；长江。",
+          "en": "river"
+        },
+        {
+          "char": "仙",
+          "pinyin": "xiān",
+          "zh": "临江仙。",
+          "en": "(tune title)"
+        },
+        {
+          "char": "滚",
+          "pinyin": "gǔn",
+          "zh": "滚滚：大水奔流的样子。",
+          "en": "(滚滚) rolling"
+        },
+        {
+          "char": "长",
+          "pinyin": "cháng",
+          "zh": "长江（多音字：zhǎng 长大）。",
+          "en": "long (the Yangtze)"
+        },
+        {
+          "char": "东",
+          "pinyin": "dōng",
+          "zh": "向东。",
+          "en": "eastward"
+        },
+        {
+          "char": "逝",
+          "pinyin": "shì",
+          "zh": "流逝。",
+          "en": "to pass away"
+        },
+        {
+          "char": "水",
+          "pinyin": "shuǐ",
+          "zh": "水。",
+          "en": "water"
+        },
+        {
+          "char": "浪",
+          "pinyin": "làng",
+          "zh": "浪花。",
+          "en": "wave"
+        },
+        {
+          "char": "花",
+          "pinyin": "huā",
+          "zh": "浪花。",
+          "en": "spray"
+        },
+        {
+          "char": "淘",
+          "pinyin": "táo",
+          "zh": "冲洗、荡涤。",
+          "en": "to wash away"
+        },
+        {
+          "char": "尽",
+          "pinyin": "jìn",
+          "zh": "完、光。",
+          "en": "utterly"
+        },
+        {
+          "char": "英",
+          "pinyin": "yīng",
+          "zh": "英雄。",
+          "en": "hero(ic)"
+        },
+        {
+          "char": "雄",
+          "pinyin": "xióng",
+          "zh": "英雄。",
+          "en": "hero"
+        },
+        {
+          "char": "是",
+          "pinyin": "shì",
+          "zh": "是非：对与错。",
+          "en": "right"
+        },
+        {
+          "char": "非",
+          "pinyin": "fēi",
+          "zh": "错。",
+          "en": "wrong"
+        },
+        {
+          "char": "成",
+          "pinyin": "chéng",
+          "zh": "成功。",
+          "en": "success"
+        },
+        {
+          "char": "败",
+          "pinyin": "bài",
+          "zh": "失败。",
+          "en": "failure"
+        },
+        {
+          "char": "转",
+          "pinyin": "zhuǎn",
+          "zh": "转头：一回头，形容迅速（多音字：zhuàn 旋转）。",
+          "en": "to turn"
+        },
+        {
+          "char": "头",
+          "pinyin": "tóu",
+          "zh": "头。",
+          "en": "head"
+        },
+        {
+          "char": "空",
+          "pinyin": "kōng",
+          "zh": "落空、成空（多音字：kòng 空闲）。",
+          "en": "naught"
+        },
+        {
+          "char": "青",
+          "pinyin": "qīng",
+          "zh": "青翠的。",
+          "en": "green"
+        },
+        {
+          "char": "山",
+          "pinyin": "shān",
+          "zh": "山。",
+          "en": "hills"
+        },
+        {
+          "char": "依",
+          "pinyin": "yī",
+          "zh": "依旧：照旧。",
+          "en": "as before"
+        },
+        {
+          "char": "旧",
+          "pinyin": "jiù",
+          "zh": "依旧。",
+          "en": "former"
+        },
+        {
+          "char": "在",
+          "pinyin": "zài",
+          "zh": "存在。",
+          "en": "to remain"
+        },
+        {
+          "char": "几",
+          "pinyin": "jǐ",
+          "zh": "几度：多少次（多音字：jī 几乎）。",
+          "en": "how many"
+        },
+        {
+          "char": "度",
+          "pinyin": "dù",
+          "zh": "次、回。",
+          "en": "times"
+        },
+        {
+          "char": "夕",
+          "pinyin": "xī",
+          "zh": "夕阳。",
+          "en": "evening"
+        },
+        {
+          "char": "阳",
+          "pinyin": "yáng",
+          "zh": "太阳。",
+          "en": "sun"
+        },
+        {
+          "char": "红",
+          "pinyin": "hóng",
+          "zh": "映红。",
+          "en": "red"
+        },
+        {
+          "char": "白",
+          "pinyin": "bái",
+          "zh": "白色的。",
+          "en": "white"
+        },
+        {
+          "char": "发",
+          "pinyin": "fà",
+          "zh": "头发（多音字：fā 出发）。",
+          "en": "hair"
+        },
+        {
+          "char": "渔",
+          "pinyin": "yú",
+          "zh": "打渔的人。",
+          "en": "fisherman"
+        },
+        {
+          "char": "樵",
+          "pinyin": "qiáo",
+          "zh": "打柴的人。",
+          "en": "woodcutter"
+        },
+        {
+          "char": "渚",
+          "pinyin": "zhǔ",
+          "zh": "水中的小块陆地。",
+          "en": "islet"
+        },
+        {
+          "char": "上",
+          "pinyin": "shàng",
+          "zh": "上面。",
+          "en": "on"
+        },
+        {
+          "char": "惯",
+          "pinyin": "guàn",
+          "zh": "习惯于。",
+          "en": "accustomed to"
+        },
+        {
+          "char": "看",
+          "pinyin": "kàn",
+          "zh": "看。",
+          "en": "to watch"
+        },
+        {
+          "char": "秋",
+          "pinyin": "qiū",
+          "zh": "秋天。",
+          "en": "autumn"
+        },
+        {
+          "char": "月",
+          "pinyin": "yuè",
+          "zh": "月亮。",
+          "en": "moon"
+        },
+        {
+          "char": "春",
+          "pinyin": "chūn",
+          "zh": "春天。",
+          "en": "spring"
+        },
+        {
+          "char": "风",
+          "pinyin": "fēng",
+          "zh": "风。",
+          "en": "breeze"
+        },
+        {
+          "char": "一",
+          "pinyin": "yī",
+          "zh": "一。",
+          "en": "one"
+        },
+        {
+          "char": "壶",
+          "pinyin": "hú",
+          "zh": "壶。",
+          "en": "jug"
+        },
+        {
+          "char": "浊",
+          "pinyin": "zhuó",
+          "zh": "浑浊的，指粗酿的酒。",
+          "en": "unstrained (rough)"
+        },
+        {
+          "char": "酒",
+          "pinyin": "jiǔ",
+          "zh": "酒。",
+          "en": "wine"
+        },
+        {
+          "char": "喜",
+          "pinyin": "xǐ",
+          "zh": "欢喜。",
+          "en": "glad"
+        },
+        {
+          "char": "相",
+          "pinyin": "xiāng",
+          "zh": "相互（多音字：xiàng 相貌）。",
+          "en": "each other"
+        },
+        {
+          "char": "逢",
+          "pinyin": "féng",
+          "zh": "相逢。",
+          "en": "to meet"
+        },
+        {
+          "char": "古",
+          "pinyin": "gǔ",
+          "zh": "古代。",
+          "en": "past"
+        },
+        {
+          "char": "今",
+          "pinyin": "jīn",
+          "zh": "现在。",
+          "en": "present"
+        },
+        {
+          "char": "多",
+          "pinyin": "duō",
+          "zh": "多。",
+          "en": "many"
+        },
+        {
+          "char": "少",
+          "pinyin": "shǎo",
+          "zh": "多少（多音字：shào 少年）。",
+          "en": "how many"
+        },
+        {
+          "char": "事",
+          "pinyin": "shì",
+          "zh": "事情。",
+          "en": "affairs"
+        },
+        {
+          "char": "都",
+          "pinyin": "dōu",
+          "zh": "全都（多音字：dū 首都）。",
+          "en": "all"
+        },
+        {
+          "char": "付",
+          "pinyin": "fù",
+          "zh": "交付。",
+          "en": "to hand over"
+        },
+        {
+          "char": "笑",
+          "pinyin": "xiào",
+          "zh": "谈笑。",
+          "en": "laughter"
+        },
+        {
+          "char": "谈",
+          "pinyin": "tán",
+          "zh": "谈话。",
+          "en": "talk"
+        },
+        {
+          "char": "中",
+          "pinyin": "zhōng",
+          "zh": "之中。",
+          "en": "amid"
+        }
+      ],
+      "notes": {
+        "background": {
+          "zh": "杨慎（1488—1559），明代文学家，正德六年状元，因\"大礼议\"获罪，谪戍云南三十余年。此词本是他《廿一史弹词》第三段《说秦汉》的开场词，后被毛宗岗父子置于《三国演义》卷首而家喻户晓。",
+          "en": "Yang Shen (1488–1559), top graduate of 1511, spent thirty-odd years banished to Yunnan. This lyric opened a chapter of his ballad history of the dynasties; the Mao family later placed it at the head of the novel Romance of the Three Kingdoms, making it universally known."
+        },
+        "culture": {
+          "zh": "《临江仙》是词牌名。此词不在语文课标必背篇目内，但因《三国演义》及其电视剧主题曲而流传极广，是\"课外经典\"。",
+          "en": "\"Immortal by the River\" is the tune title. The piece is not on the standard curriculum recitation list, but the novel and its TV theme song have made it one of the most widely known classical lyrics."
+        },
+        "rhetoric": {
+          "zh": "以东逝之水与淘尽英雄起兴，喻时光不可挽留；\"青山依旧\"与\"英雄淘尽\"相对照，以自然之恒久衬人事之短促；结尾归于渔樵笑谈，旷达超然。",
+          "en": "The eastward river figures irrecoverable time, washing heroes away; the abiding hills stand as a foil to fleeting human affairs; and the close hands all of history to fishermen’s laughter — detachment won from loss."
+        }
+      },
+      "sandhi": [
+        {
+          "text": "滚滚",
+          "rule": "上上变调",
+          "base": "gǔn",
+          "read": "gún",
+          "value": "35",
+          "markChange": true,
+          "where": "题目",
+          "pos": 3,
+          "zh": "\"滚\"在上声\"滚\"前变读阳平（第二声）：gǔn→gún。",
+          "en": "滚 comes before the third-tone 滚, so it is read in second tone: gǔn → gún."
+        },
+        {
+          "text": "滚长",
+          "rule": "半上声",
+          "base": "gǔn",
+          "read": "gǔn",
+          "value": "211",
+          "markChange": false,
+          "where": "题目",
+          "pos": 4,
+          "zh": "\"滚\"是上声，在非上声\"长\"前读\"半上\"（调值211），拼音不变：gǔn。",
+          "en": "滚 (third tone) is shortened to a half-third tone (pitch 211) before the non-third-tone 长; the written pinyin stays gǔn."
+        },
+        {
+          "text": "滚滚",
+          "rule": "上上变调",
+          "base": "gǔn",
+          "read": "gún",
+          "value": "35",
+          "markChange": true,
+          "where": "滚滚长江东逝水，",
+          "pos": 0,
+          "zh": "\"滚\"在上声\"滚\"前变读阳平（第二声）：gǔn→gún。",
+          "en": "滚 comes before the third-tone 滚, so it is read in second tone: gǔn → gún."
+        },
+        {
+          "text": "滚长",
+          "rule": "半上声",
+          "base": "gǔn",
+          "read": "gǔn",
+          "value": "211",
+          "markChange": false,
+          "where": "滚滚长江东逝水，",
+          "pos": 1,
+          "zh": "\"滚\"是上声，在非上声\"长\"前读\"半上\"（调值211），拼音不变：gǔn。",
+          "en": "滚 (third tone) is shortened to a half-third tone (pitch 211) before the non-third-tone 长; the written pinyin stays gǔn."
+        },
+        {
+          "text": "转头",
+          "rule": "半上声",
+          "base": "zhuǎn",
+          "read": "zhuǎn",
+          "value": "211",
+          "markChange": false,
+          "where": "是非成败转头空。",
+          "pos": 4,
+          "zh": "\"转\"是上声，在非上声\"头\"前读\"半上\"（调值211），拼音不变：zhuǎn。",
+          "en": "转 (third tone) is shortened to a half-third tone (pitch 211) before the non-third-tone 头; the written pinyin stays zhuǎn."
+        },
+        {
+          "text": "几度",
+          "rule": "半上声",
+          "base": "jǐ",
+          "read": "jǐ",
+          "value": "211",
+          "markChange": false,
+          "where": "几度夕阳红。",
+          "pos": 0,
+          "zh": "\"几\"是上声，在非上声\"度\"前读\"半上\"（调值211），拼音不变：jǐ。",
+          "en": "几 (third tone) is shortened to a half-third tone (pitch 211) before the non-third-tone 度; the written pinyin stays jǐ."
+        },
+        {
+          "text": "渚上",
+          "rule": "半上声",
+          "base": "zhǔ",
+          "read": "zhǔ",
+          "value": "211",
+          "markChange": false,
+          "where": "白发渔樵江渚上，",
+          "pos": 5,
+          "zh": "\"渚\"是上声，在非上声\"上\"前读\"半上\"（调值211），拼音不变：zhǔ。",
+          "en": "渚 (third tone) is shortened to a half-third tone (pitch 211) before the non-third-tone 上; the written pinyin stays zhǔ."
+        },
+        {
+          "text": "惯看",
+          "rule": "半去声",
+          "base": "guàn",
+          "read": "guàn",
+          "value": "53",
+          "markChange": false,
+          "where": "惯看秋月春风。",
+          "pos": 0,
+          "zh": "\"惯\"是去声，在去声\"看\"前读\"半去\"（调值53），拼音不变：guàn。",
+          "en": "惯 (fourth tone) is shortened to a half-fourth tone (pitch 53) before the fourth-tone 看; the written pinyin stays guàn."
+        },
+        {
+          "text": "一壶",
+          "rule": "一字变调",
+          "base": "yī",
+          "read": "yì",
+          "value": "51",
+          "markChange": true,
+          "where": "一壶浊酒喜相逢。",
+          "pos": 0,
+          "zh": "\"一\"在阴平/阳平/上声\"壶\"前变读去声（第四声）：yī→yì。",
+          "en": "一 before the (1st/2nd/3rd-tone) 壶 changes to fourth tone: yī → yì."
+        },
+        {
+          "text": "酒喜",
+          "rule": "上上变调",
+          "base": "jiǔ",
+          "read": "jiú",
+          "value": "35",
+          "markChange": true,
+          "where": "一壶浊酒喜相逢。",
+          "pos": 3,
+          "zh": "\"酒\"在上声\"喜\"前变读阳平（第二声）：jiǔ→jiú。",
+          "en": "酒 comes before the third-tone 喜, so it is read in second tone: jiǔ → jiú."
+        },
+        {
+          "text": "喜相",
+          "rule": "半上声",
+          "base": "xǐ",
+          "read": "xǐ",
+          "value": "211",
+          "markChange": false,
+          "where": "一壶浊酒喜相逢。",
+          "pos": 4,
+          "zh": "\"喜\"是上声，在非上声\"相\"前读\"半上\"（调值211），拼音不变：xǐ。",
+          "en": "喜 (third tone) is shortened to a half-third tone (pitch 211) before the non-third-tone 相; the written pinyin stays xǐ."
+        },
+        {
+          "text": "古今",
+          "rule": "半上声",
+          "base": "gǔ",
+          "read": "gǔ",
+          "value": "211",
+          "markChange": false,
+          "where": "古今多少事，",
+          "pos": 0,
+          "zh": "\"古\"是上声，在非上声\"今\"前读\"半上\"（调值211），拼音不变：gǔ。",
+          "en": "古 (third tone) is shortened to a half-third tone (pitch 211) before the non-third-tone 今; the written pinyin stays gǔ."
+        },
+        {
+          "text": "少事",
+          "rule": "半上声",
+          "base": "shǎo",
+          "read": "shǎo",
+          "value": "211",
+          "markChange": false,
+          "where": "古今多少事，",
+          "pos": 3,
+          "zh": "\"少\"是上声，在非上声\"事\"前读\"半上\"（调值211），拼音不变：shǎo。",
+          "en": "少 (third tone) is shortened to a half-third tone (pitch 211) before the non-third-tone 事; the written pinyin stays shǎo."
+        }
+      ],
+      "tags": [
+        "insight"
+      ]
+    },
+    {
+      "id": "g7d-08-qingyuananyuanxi",
+      "title": "青玉案·元夕",
+      "titlePinyin": "qīng yù àn · yuán xī",
+      "titleEn": "Lantern Festival (to the tune Qingyu’an)",
+      "author": "辛弃疾",
+      "dynasty": "宋",
+      "grade": 7,
+      "volume": "下",
+      "lines": [
+        {
+          "text": "东风夜放花千树，",
+          "pinyin": "dōng fēng yè fàng huā qiān shù",
+          "zh": "东风仿佛在夜里吹开了千树繁花——满城的花灯，",
+          "en": "The east wind, in one night, sets a thousand trees ablossom — lanterns everywhere;",
+          "rhetoric": [
+            "metaphor-analogy"
+          ]
+        },
+        {
+          "text": "更吹落、星如雨。",
+          "pinyin": "gèng chuī luò xīng rú yǔ",
+          "zh": "又吹得烟花纷纷坠落，像一阵星雨。",
+          "en": "and blows down fireworks that fall like a rain of stars.",
+          "rhetoric": [
+            "metaphor-analogy"
+          ]
+        },
+        {
+          "text": "宝马雕车香满路。",
+          "pinyin": "bǎo mǎ diāo chē xiāng mǎn lù",
+          "zh": "华贵的宝马雕车驶过，香气洒满一路。",
+          "en": "Fine horses, carved carriages, fragrance filling the road."
+        },
+        {
+          "text": "凤箫声动，",
+          "pinyin": "fèng xiāo shēng dòng",
+          "zh": "凤箫的乐声悠扬，",
+          "en": "Phoenix flutes stir the air,"
+        },
+        {
+          "text": "玉壶光转，",
+          "pinyin": "yù hú guāng zhuǎn",
+          "zh": "明月如玉壶般流转清辉，",
+          "en": "the jade-pot moon wheels its light,"
+        },
+        {
+          "text": "一夜鱼龙舞。",
+          "pinyin": "yī yè yú lóng wǔ",
+          "zh": "鱼灯龙灯整夜飞舞。",
+          "en": "and fish and dragon lanterns dance the whole night long."
+        },
+        {
+          "text": "蛾儿雪柳黄金缕，",
+          "pinyin": "é ér xuě liǔ huáng jīn lǚ",
+          "zh": "姑娘们头戴蛾儿、雪柳、金线缕的饰品，",
+          "en": "Moth hairpins, snow-willow sprays, threads of gold —",
+          "rhetoric": [
+            "metonymy"
+          ]
+        },
+        {
+          "text": "笑语盈盈暗香去。",
+          "pinyin": "xiào yǔ yíng yíng àn xiāng qù",
+          "zh": "笑语盈盈，带着幽香走过去。",
+          "en": "laughing voices pass, trailing hidden fragrance."
+        },
+        {
+          "text": "众里寻他千百度，",
+          "pinyin": "zhòng lǐ xún tā qiān bǎi dù",
+          "zh": "我在人群中千百次寻找她，",
+          "en": "A hundred, a thousand times I searched the crowd for her —",
+          "rhetoric": [
+            "hyperbole"
+          ]
+        },
+        {
+          "text": "蓦然回首，",
+          "pinyin": "mò rán huí shǒu",
+          "zh": "猛然回头，",
+          "en": "then suddenly turned my head,"
+        },
+        {
+          "text": "那人却在，",
+          "pinyin": "nà rén què zài",
+          "zh": "那人却站在，",
+          "en": "and there she was,"
+        },
+        {
+          "text": "灯火阑珊处。",
+          "pinyin": "dēng huǒ lán shān chù",
+          "zh": "灯火稀落的地方。",
+          "en": "where the lantern light was thinnest."
+        }
+      ],
+      "chars": [
+        {
+          "char": "青",
+          "pinyin": "qīng",
+          "zh": "青玉案，词牌名。",
+          "en": "(tune title)"
+        },
+        {
+          "char": "玉",
+          "pinyin": "yù",
+          "zh": "青玉案；玉壶：指明月，一说精美的彩灯。",
+          "en": "jade"
+        },
+        {
+          "char": "案",
+          "pinyin": "àn",
+          "zh": "青玉案。",
+          "en": "(tune title)"
+        },
+        {
+          "char": "元",
+          "pinyin": "yuán",
+          "zh": "元夕：元宵节的晚上。",
+          "en": "(元夕) Lantern Festival night"
+        },
+        {
+          "char": "夕",
+          "pinyin": "xī",
+          "zh": "夜晚。",
+          "en": "eve / night"
+        },
+        {
+          "char": "东",
+          "pinyin": "dōng",
+          "zh": "东风：春风。",
+          "en": "east"
+        },
+        {
+          "char": "风",
+          "pinyin": "fēng",
+          "zh": "风。",
+          "en": "wind"
+        },
+        {
+          "char": "夜",
+          "pinyin": "yè",
+          "zh": "夜里。",
+          "en": "night"
+        },
+        {
+          "char": "放",
+          "pinyin": "fàng",
+          "zh": "绽放。",
+          "en": "to set blooming"
+        },
+        {
+          "char": "花",
+          "pinyin": "huā",
+          "zh": "花，喻满城灯火。",
+          "en": "flowers (= lanterns)"
+        },
+        {
+          "char": "千",
+          "pinyin": "qiān",
+          "zh": "千。",
+          "en": "thousand"
+        },
+        {
+          "char": "树",
+          "pinyin": "shù",
+          "zh": "树。",
+          "en": "trees"
+        },
+        {
+          "char": "更",
+          "pinyin": "gèng",
+          "zh": "又、再（多音字：gēng 三更）。",
+          "en": "moreover"
+        },
+        {
+          "char": "吹",
+          "pinyin": "chuī",
+          "zh": "吹。",
+          "en": "to blow"
+        },
+        {
+          "char": "落",
+          "pinyin": "luò",
+          "zh": "落下。",
+          "en": "to blow down"
+        },
+        {
+          "char": "星",
+          "pinyin": "xīng",
+          "zh": "星，喻烟花。",
+          "en": "stars (= fireworks)"
+        },
+        {
+          "char": "如",
+          "pinyin": "rú",
+          "zh": "好像。",
+          "en": "like"
+        },
+        {
+          "char": "雨",
+          "pinyin": "yǔ",
+          "zh": "雨。",
+          "en": "rain"
+        },
+        {
+          "char": "宝",
+          "pinyin": "bǎo",
+          "zh": "宝马：名贵的马。",
+          "en": "precious"
+        },
+        {
+          "char": "马",
+          "pinyin": "mǎ",
+          "zh": "马。",
+          "en": "horse"
+        },
+        {
+          "char": "雕",
+          "pinyin": "diāo",
+          "zh": "雕车：装饰华美的车。",
+          "en": "carved"
+        },
+        {
+          "char": "车",
+          "pinyin": "chē",
+          "zh": "车。",
+          "en": "carriage"
+        },
+        {
+          "char": "香",
+          "pinyin": "xiāng",
+          "zh": "香气。",
+          "en": "fragrance"
+        },
+        {
+          "char": "满",
+          "pinyin": "mǎn",
+          "zh": "充满。",
+          "en": "to fill"
+        },
+        {
+          "char": "路",
+          "pinyin": "lù",
+          "zh": "道路。",
+          "en": "road"
+        },
+        {
+          "char": "凤",
+          "pinyin": "fèng",
+          "zh": "凤箫：箫的美称。",
+          "en": "phoenix(-flute)"
+        },
+        {
+          "char": "箫",
+          "pinyin": "xiāo",
+          "zh": "箫，管乐器。",
+          "en": "flute"
+        },
+        {
+          "char": "声",
+          "pinyin": "shēng",
+          "zh": "声音。",
+          "en": "sound"
+        },
+        {
+          "char": "动",
+          "pinyin": "dòng",
+          "zh": "响起、飘动。",
+          "en": "to stir"
+        },
+        {
+          "char": "壶",
+          "pinyin": "hú",
+          "zh": "玉壶。",
+          "en": "pot / vessel"
+        },
+        {
+          "char": "光",
+          "pinyin": "guāng",
+          "zh": "光辉。",
+          "en": "light"
+        },
+        {
+          "char": "转",
+          "pinyin": "zhuǎn",
+          "zh": "流转（多音字：zhuàn 旋转）。",
+          "en": "to wheel"
+        },
+        {
+          "char": "一",
+          "pinyin": "yī",
+          "zh": "一整。",
+          "en": "one (whole)"
+        },
+        {
+          "char": "鱼",
+          "pinyin": "yú",
+          "zh": "鱼形彩灯。",
+          "en": "fish (lantern)"
+        },
+        {
+          "char": "龙",
+          "pinyin": "lóng",
+          "zh": "龙形彩灯。",
+          "en": "dragon (lantern)"
+        },
+        {
+          "char": "舞",
+          "pinyin": "wǔ",
+          "zh": "飞舞。",
+          "en": "to dance"
+        },
+        {
+          "char": "蛾",
+          "pinyin": "é",
+          "zh": "蛾儿：宋代妇女元宵所戴头饰。",
+          "en": "moth (hair ornament)"
+        },
+        {
+          "char": "儿",
+          "pinyin": "ér",
+          "zh": "蛾儿。",
+          "en": "(suffix)"
+        },
+        {
+          "char": "雪",
+          "pinyin": "xuě",
+          "zh": "雪柳：元宵头饰。",
+          "en": "snow(-willow ornament)"
+        },
+        {
+          "char": "柳",
+          "pinyin": "liǔ",
+          "zh": "雪柳。",
+          "en": "willow"
+        },
+        {
+          "char": "黄",
+          "pinyin": "huáng",
+          "zh": "黄金缕：金线头饰。",
+          "en": "yellow"
+        },
+        {
+          "char": "金",
+          "pinyin": "jīn",
+          "zh": "黄金。",
+          "en": "gold"
+        },
+        {
+          "char": "缕",
+          "pinyin": "lǚ",
+          "zh": "丝线。",
+          "en": "threads"
+        },
+        {
+          "char": "笑",
+          "pinyin": "xiào",
+          "zh": "笑语。",
+          "en": "laughing"
+        },
+        {
+          "char": "语",
+          "pinyin": "yǔ",
+          "zh": "说话声。",
+          "en": "voices"
+        },
+        {
+          "char": "盈",
+          "pinyin": "yíng",
+          "zh": "盈盈：仪态美好的样子。",
+          "en": "(盈盈) graceful"
+        },
+        {
+          "char": "暗",
+          "pinyin": "àn",
+          "zh": "暗香：幽香。",
+          "en": "faint / hidden"
+        },
+        {
+          "char": "去",
+          "pinyin": "qù",
+          "zh": "走过去。",
+          "en": "to pass by"
+        },
+        {
+          "char": "众",
+          "pinyin": "zhòng",
+          "zh": "人群。",
+          "en": "crowd"
+        },
+        {
+          "char": "里",
+          "pinyin": "lǐ",
+          "zh": "里面。",
+          "en": "within"
+        },
+        {
+          "char": "寻",
+          "pinyin": "xún",
+          "zh": "寻找。",
+          "en": "to seek"
+        },
+        {
+          "char": "他",
+          "pinyin": "tā",
+          "zh": "那人。",
+          "en": "him / her"
+        },
+        {
+          "char": "百",
+          "pinyin": "bǎi",
+          "zh": "百。",
+          "en": "hundred"
+        },
+        {
+          "char": "度",
+          "pinyin": "dù",
+          "zh": "次、遍。",
+          "en": "times"
+        },
+        {
+          "char": "蓦",
+          "pinyin": "mò",
+          "zh": "蓦然：突然。",
+          "en": "(蓦然) suddenly"
+        },
+        {
+          "char": "然",
+          "pinyin": "rán",
+          "zh": "……的样子。",
+          "en": "(suffix)"
+        },
+        {
+          "char": "回",
+          "pinyin": "huí",
+          "zh": "回转。",
+          "en": "to turn"
+        },
+        {
+          "char": "首",
+          "pinyin": "shǒu",
+          "zh": "头。",
+          "en": "head"
+        },
+        {
+          "char": "那",
+          "pinyin": "nà",
+          "zh": "那（多音字：nǎ 哪）。",
+          "en": "that"
+        },
+        {
+          "char": "人",
+          "pinyin": "rén",
+          "zh": "人。",
+          "en": "person"
+        },
+        {
+          "char": "却",
+          "pinyin": "què",
+          "zh": "却。",
+          "en": "yet"
+        },
+        {
+          "char": "在",
+          "pinyin": "zài",
+          "zh": "在。",
+          "en": "to be at"
+        },
+        {
+          "char": "灯",
+          "pinyin": "dēng",
+          "zh": "灯。",
+          "en": "lantern"
+        },
+        {
+          "char": "火",
+          "pinyin": "huǒ",
+          "zh": "灯火。",
+          "en": "light"
+        },
+        {
+          "char": "阑",
+          "pinyin": "lán",
+          "zh": "阑珊：零落稀疏。",
+          "en": "(阑珊) fading"
+        },
+        {
+          "char": "珊",
+          "pinyin": "shān",
+          "zh": "阑珊。",
+          "en": "(阑珊) sparse"
+        },
+        {
+          "char": "处",
+          "pinyin": "chù",
+          "zh": "地方（多音字：chǔ 处理）。",
+          "en": "place"
+        }
+      ],
+      "notes": {
+        "background": {
+          "zh": "辛弃疾（1140—1207），南宋豪放派词人、抗金志士。此词约作于宋孝宗年间，写临安元宵灯节。一说\"灯火阑珊处\"的\"那人\"寄托词人不趋流俗、自甘寂寞的政治品格。",
+          "en": "Xin Qiji (1140–1207), the great \"heroic\" lyricist and anti-Jin patriot, sets this piece at the capital’s Lantern Festival. The solitary figure \"where the lantern light is thinnest\" is often read as the poet’s own emblem — apart from the glittering crowd."
+        },
+        "culture": {
+          "zh": "元夕即元宵节（正月十五）。\"花千树\"\"星如雨\"写灯火烟花；\"蛾儿\"\"雪柳\"是宋代妇女元宵头饰，借代盛装的游女。此词不在课标必背之列；王国维《人间词话》以末三句喻治学\"第三境界\"，使其广为传诵。",
+          "en": "Yuanxi is the Lantern Festival. The \"moth\" and \"snow-willow\" ornaments stand, by metonymy, for the festively dressed women wearing them. Not on the curriculum list, the lyric owes much of its fame to Wang Guowei, who made its closing lines the third and highest \"realm\" of intellectual pursuit."
+        },
+        "rhetoric": {
+          "zh": "开篇连用比喻：灯如千树花、烟花如星雨；\"蛾儿雪柳\"借代游女；\"千百度\"极言寻觅之勤，为末句的蓦然一见蓄势——全词以满城繁华反衬灯火阑珊处之人。",
+          "en": "Lanterns become blossoming trees and fireworks a rain of stars; ornaments stand for the women; the thousandfold search is hyperbole that winds the spring for the sudden turn — the whole blazing city serving as foil to one figure in the dimness."
+        }
+      },
+      "sandhi": [
+        {
+          "text": "夜放",
+          "rule": "半去声",
+          "base": "yè",
+          "read": "yè",
+          "value": "53",
+          "markChange": false,
+          "where": "东风夜放花千树，",
+          "pos": 2,
+          "zh": "\"夜\"是去声，在去声\"放\"前读\"半去\"（调值53），拼音不变：yè。",
+          "en": "夜 (fourth tone) is shortened to a half-fourth tone (pitch 53) before the fourth-tone 放; the written pinyin stays yè."
+        },
+        {
+          "text": "宝马",
+          "rule": "上上变调",
+          "base": "bǎo",
+          "read": "báo",
+          "value": "35",
+          "markChange": true,
+          "where": "宝马雕车香满路。",
+          "pos": 0,
+          "zh": "\"宝\"在上声\"马\"前变读阳平（第二声）：bǎo→báo。",
+          "en": "宝 comes before the third-tone 马, so it is read in second tone: bǎo → báo."
+        },
+        {
+          "text": "马雕",
+          "rule": "半上声",
+          "base": "mǎ",
+          "read": "mǎ",
+          "value": "211",
+          "markChange": false,
+          "where": "宝马雕车香满路。",
+          "pos": 1,
+          "zh": "\"马\"是上声，在非上声\"雕\"前读\"半上\"（调值211），拼音不变：mǎ。",
+          "en": "马 (third tone) is shortened to a half-third tone (pitch 211) before the non-third-tone 雕; the written pinyin stays mǎ."
+        },
+        {
+          "text": "满路",
+          "rule": "半上声",
+          "base": "mǎn",
+          "read": "mǎn",
+          "value": "211",
+          "markChange": false,
+          "where": "宝马雕车香满路。",
+          "pos": 5,
+          "zh": "\"满\"是上声，在非上声\"路\"前读\"半上\"（调值211），拼音不变：mǎn。",
+          "en": "满 (third tone) is shortened to a half-third tone (pitch 211) before the non-third-tone 路; the written pinyin stays mǎn."
+        },
+        {
+          "text": "一夜",
+          "rule": "一字变调",
+          "base": "yī",
+          "read": "yí",
+          "value": "35",
+          "markChange": true,
+          "where": "一夜鱼龙舞。",
+          "pos": 0,
+          "zh": "\"一\"在去声\"夜\"前变读阳平（第二声）：yī→yí。",
+          "en": "一 before the fourth-tone 夜 changes to second tone: yī → yí."
+        },
+        {
+          "text": "雪柳",
+          "rule": "上上变调",
+          "base": "xuě",
+          "read": "xué",
+          "value": "35",
+          "markChange": true,
+          "where": "蛾儿雪柳黄金缕，",
+          "pos": 2,
+          "zh": "\"雪\"在上声\"柳\"前变读阳平（第二声）：xuě→xué。",
+          "en": "雪 comes before the third-tone 柳, so it is read in second tone: xuě → xué."
+        },
+        {
+          "text": "柳黄",
+          "rule": "半上声",
+          "base": "liǔ",
+          "read": "liǔ",
+          "value": "211",
+          "markChange": false,
+          "where": "蛾儿雪柳黄金缕，",
+          "pos": 3,
+          "zh": "\"柳\"是上声，在非上声\"黄\"前读\"半上\"（调值211），拼音不变：liǔ。",
+          "en": "柳 (third tone) is shortened to a half-third tone (pitch 211) before the non-third-tone 黄; the written pinyin stays liǔ."
+        },
+        {
+          "text": "语盈",
+          "rule": "半上声",
+          "base": "yǔ",
+          "read": "yǔ",
+          "value": "211",
+          "markChange": false,
+          "where": "笑语盈盈暗香去。",
+          "pos": 1,
+          "zh": "\"语\"是上声，在非上声\"盈\"前读\"半上\"（调值211），拼音不变：yǔ。",
+          "en": "语 (third tone) is shortened to a half-third tone (pitch 211) before the non-third-tone 盈; the written pinyin stays yǔ."
+        },
+        {
+          "text": "里寻",
+          "rule": "半上声",
+          "base": "lǐ",
+          "read": "lǐ",
+          "value": "211",
+          "markChange": false,
+          "where": "众里寻他千百度，",
+          "pos": 1,
+          "zh": "\"里\"是上声，在非上声\"寻\"前读\"半上\"（调值211），拼音不变：lǐ。",
+          "en": "里 (third tone) is shortened to a half-third tone (pitch 211) before the non-third-tone 寻; the written pinyin stays lǐ."
+        },
+        {
+          "text": "百度",
+          "rule": "半上声",
+          "base": "bǎi",
+          "read": "bǎi",
+          "value": "211",
+          "markChange": false,
+          "where": "众里寻他千百度，",
+          "pos": 5,
+          "zh": "\"百\"是上声，在非上声\"度\"前读\"半上\"（调值211），拼音不变：bǎi。",
+          "en": "百 (third tone) is shortened to a half-third tone (pitch 211) before the non-third-tone 度; the written pinyin stays bǎi."
+        },
+        {
+          "text": "却在",
+          "rule": "半去声",
+          "base": "què",
+          "read": "què",
+          "value": "53",
+          "markChange": false,
+          "where": "那人却在，",
+          "pos": 2,
+          "zh": "\"却\"是去声，在去声\"在\"前读\"半去\"（调值53），拼音不变：què。",
+          "en": "却 (fourth tone) is shortened to a half-fourth tone (pitch 53) before the fourth-tone 在; the written pinyin stays què."
+        },
+        {
+          "text": "火阑",
+          "rule": "半上声",
+          "base": "huǒ",
+          "read": "huǒ",
+          "value": "211",
+          "markChange": false,
+          "where": "灯火阑珊处。",
+          "pos": 1,
+          "zh": "\"火\"是上声，在非上声\"阑\"前读\"半上\"（调值211），拼音不变：huǒ。",
+          "en": "火 (third tone) is shortened to a half-third tone (pitch 211) before the non-third-tone 阑; the written pinyin stays huǒ."
+        }
+      ],
+      "tags": [
+        "festival"
+      ]
+    },
+    {
+      "id": "g7d-09-rumengling",
+      "title": "如梦令·昨夜雨疏风骤",
+      "titlePinyin": "rú mèng lìng · zuó yè yǔ shū fēng zhòu",
+      "titleEn": "As in a Dream (Last Night, Sparse Rain, Sudden Wind)",
+      "author": "李清照",
+      "dynasty": "宋",
+      "grade": 7,
+      "volume": "下",
+      "lines": [
+        {
+          "text": "昨夜雨疏风骤，",
+          "pinyin": "zuó yè yǔ shū fēng zhòu",
+          "zh": "昨夜雨点稀疏，晚风急骤，",
+          "en": "Last night the rain was sparse but the wind blew hard;"
+        },
+        {
+          "text": "浓睡不消残酒。",
+          "pinyin": "nóng shuì bù xiāo cán jiǔ",
+          "zh": "沉沉睡了一夜，仍消不尽残余的酒意。",
+          "en": "deep sleep has not dispelled the last of the wine."
+        },
+        {
+          "text": "试问卷帘人，",
+          "pinyin": "shì wèn juǎn lián rén",
+          "zh": "试着问那卷帘的侍女：海棠怎么样了？",
+          "en": "I ask the maid rolling up the blinds —"
+        },
+        {
+          "text": "却道海棠依旧。",
+          "pinyin": "què dào hǎi táng yī jiù",
+          "zh": "她却说海棠花还是老样子。",
+          "en": "she says the crab-apple blossoms are just as before."
+        },
+        {
+          "text": "知否，知否？",
+          "pinyin": "zhī fǒu zhī fǒu",
+          "zh": "你可知道，你可知道？",
+          "en": "But don’t you know? Don’t you know?",
+          "rhetoric": [
+            "repetition"
+          ]
+        },
+        {
+          "text": "应是绿肥红瘦。",
+          "pinyin": "yīng shì lǜ féi hóng shòu",
+          "zh": "这时节应是绿叶繁茂、红花凋零了。",
+          "en": "By now the green must be plump and the red grown thin.",
+          "rhetoric": [
+            "metonymy"
+          ]
+        }
+      ],
+      "chars": [
+        {
+          "char": "如",
+          "pinyin": "rú",
+          "zh": "如梦令，词牌名。",
+          "en": "(tune title)"
+        },
+        {
+          "char": "梦",
+          "pinyin": "mèng",
+          "zh": "如梦令。",
+          "en": "(tune title)"
+        },
+        {
+          "char": "令",
+          "pinyin": "lìng",
+          "zh": "小令，短的词调。",
+          "en": "(tune title) short lyric"
+        },
+        {
+          "char": "昨",
+          "pinyin": "zuó",
+          "zh": "昨天。",
+          "en": "last (night)"
+        },
+        {
+          "char": "夜",
+          "pinyin": "yè",
+          "zh": "夜晚。",
+          "en": "night"
+        },
+        {
+          "char": "雨",
+          "pinyin": "yǔ",
+          "zh": "雨。",
+          "en": "rain"
+        },
+        {
+          "char": "疏",
+          "pinyin": "shū",
+          "zh": "稀疏。",
+          "en": "sparse"
+        },
+        {
+          "char": "风",
+          "pinyin": "fēng",
+          "zh": "风。",
+          "en": "wind"
+        },
+        {
+          "char": "骤",
+          "pinyin": "zhòu",
+          "zh": "急骤。",
+          "en": "sudden / hard"
+        },
+        {
+          "char": "浓",
+          "pinyin": "nóng",
+          "zh": "浓睡：酣睡。",
+          "en": "deep (sleep)"
+        },
+        {
+          "char": "睡",
+          "pinyin": "shuì",
+          "zh": "睡眠。",
+          "en": "sleep"
+        },
+        {
+          "char": "不",
+          "pinyin": "bù",
+          "zh": "不。",
+          "en": "not"
+        },
+        {
+          "char": "消",
+          "pinyin": "xiāo",
+          "zh": "消除。",
+          "en": "to dispel"
+        },
+        {
+          "char": "残",
+          "pinyin": "cán",
+          "zh": "残余的。",
+          "en": "lingering"
+        },
+        {
+          "char": "酒",
+          "pinyin": "jiǔ",
+          "zh": "酒意。",
+          "en": "wine (tipsiness)"
+        },
+        {
+          "char": "试",
+          "pinyin": "shì",
+          "zh": "尝试着。",
+          "en": "to try"
+        },
+        {
+          "char": "问",
+          "pinyin": "wèn",
+          "zh": "询问。",
+          "en": "to ask"
+        },
+        {
+          "char": "卷",
+          "pinyin": "juǎn",
+          "zh": "卷起。",
+          "en": "to roll up"
+        },
+        {
+          "char": "帘",
+          "pinyin": "lián",
+          "zh": "帘子。",
+          "en": "blind / curtain"
+        },
+        {
+          "char": "人",
+          "pinyin": "rén",
+          "zh": "卷帘人：正在卷帘的侍女。",
+          "en": "(卷帘人) the maid"
+        },
+        {
+          "char": "却",
+          "pinyin": "què",
+          "zh": "却。",
+          "en": "yet"
+        },
+        {
+          "char": "道",
+          "pinyin": "dào",
+          "zh": "说。",
+          "en": "to say"
+        },
+        {
+          "char": "海",
+          "pinyin": "hǎi",
+          "zh": "海棠：花木名。",
+          "en": "(海棠) crab-apple"
+        },
+        {
+          "char": "棠",
+          "pinyin": "táng",
+          "zh": "海棠。",
+          "en": "(海棠) crab-apple"
+        },
+        {
+          "char": "依",
+          "pinyin": "yī",
+          "zh": "依旧。",
+          "en": "as before"
+        },
+        {
+          "char": "旧",
+          "pinyin": "jiù",
+          "zh": "依旧。",
+          "en": "former"
+        },
+        {
+          "char": "知",
+          "pinyin": "zhī",
+          "zh": "知道。",
+          "en": "to know"
+        },
+        {
+          "char": "否",
+          "pinyin": "fǒu",
+          "zh": "吗（表询问）。",
+          "en": "(question particle)"
+        },
+        {
+          "char": "应",
+          "pinyin": "yīng",
+          "zh": "应该（多音字：yìng 回应）。",
+          "en": "should"
+        },
+        {
+          "char": "是",
+          "pinyin": "shì",
+          "zh": "是。",
+          "en": "to be"
+        },
+        {
+          "char": "绿",
+          "pinyin": "lǜ",
+          "zh": "绿叶（借代叶）。",
+          "en": "green (the leaves)"
+        },
+        {
+          "char": "肥",
+          "pinyin": "féi",
+          "zh": "繁茂。",
+          "en": "plump / lush"
+        },
+        {
+          "char": "红",
+          "pinyin": "hóng",
+          "zh": "红花（借代花）。",
+          "en": "red (the blossoms)"
+        },
+        {
+          "char": "瘦",
+          "pinyin": "shòu",
+          "zh": "凋零稀少。",
+          "en": "thin / withered"
+        }
+      ],
+      "notes": {
+        "background": {
+          "zh": "李清照（1084—约1155），号易安居士，宋代最杰出的女词人。这首小令是她早年名作，借一场宿酒晓起问花的小事，写惜春之情，全词只三十三字。",
+          "en": "Li Qingzhao (1084–c. 1155), the greatest woman lyricist of the Song, wrote this early masterpiece — thirty-three characters in which a morning-after question about the flowers carries all the ache of passing spring."
+        },
+        "culture": {
+          "zh": "注意：统编教材八年级上册课外诵读所选的是她另一首《如梦令·常记溪亭日暮》；本首\"昨夜雨疏风骤\"同调而不同篇，不在课标必背之列，但\"绿肥红瘦\"四字千古称绝。",
+          "en": "Note: the piece on the grade-8 curriculum list is her other Rumengling (\"I often recall the creek pavilion at dusk\"); this one shares the tune, not the text. Its final four characters — \"green plump, red thin\" — are among the most celebrated in all ci poetry."
+        },
+        "rhetoric": {
+          "zh": "\"绿肥红瘦\"以\"绿\"\"红\"借代叶与花，又以\"肥\"\"瘦\"拟人写叶盛花残，凝练新奇；\"知否，知否\"叠问，娇嗔口吻如闻其声。",
+          "en": "\"Green\" and \"red\" stand by metonymy for leaves and blossoms, while \"plump\" and \"thin\" personify them; the doubled \"Don’t you know?\" catches the speaker’s chiding voice exactly."
+        }
+      },
+      "sandhi": [
+        {
+          "text": "雨疏",
+          "rule": "半上声",
+          "base": "yǔ",
+          "read": "yǔ",
+          "value": "211",
+          "markChange": false,
+          "where": "题目",
+          "pos": 5,
+          "zh": "\"雨\"是上声，在非上声\"疏\"前读\"半上\"（调值211），拼音不变：yǔ。",
+          "en": "雨 (third tone) is shortened to a half-third tone (pitch 211) before the non-third-tone 疏; the written pinyin stays yǔ."
+        },
+        {
+          "text": "雨疏",
+          "rule": "半上声",
+          "base": "yǔ",
+          "read": "yǔ",
+          "value": "211",
+          "markChange": false,
+          "where": "昨夜雨疏风骤，",
+          "pos": 2,
+          "zh": "\"雨\"是上声，在非上声\"疏\"前读\"半上\"（调值211），拼音不变：yǔ。",
+          "en": "雨 (third tone) is shortened to a half-third tone (pitch 211) before the non-third-tone 疏; the written pinyin stays yǔ."
+        },
+        {
+          "text": "试问",
+          "rule": "半去声",
+          "base": "shì",
+          "read": "shì",
+          "value": "53",
+          "markChange": false,
+          "where": "试问卷帘人，",
+          "pos": 0,
+          "zh": "\"试\"是去声，在去声\"问\"前读\"半去\"（调值53），拼音不变：shì。",
+          "en": "试 (fourth tone) is shortened to a half-fourth tone (pitch 53) before the fourth-tone 问; the written pinyin stays shì."
+        },
+        {
+          "text": "卷帘",
+          "rule": "半上声",
+          "base": "juǎn",
+          "read": "juǎn",
+          "value": "211",
+          "markChange": false,
+          "where": "试问卷帘人，",
+          "pos": 2,
+          "zh": "\"卷\"是上声，在非上声\"帘\"前读\"半上\"（调值211），拼音不变：juǎn。",
+          "en": "卷 (third tone) is shortened to a half-third tone (pitch 211) before the non-third-tone 帘; the written pinyin stays juǎn."
+        },
+        {
+          "text": "却道",
+          "rule": "半去声",
+          "base": "què",
+          "read": "què",
+          "value": "53",
+          "markChange": false,
+          "where": "却道海棠依旧。",
+          "pos": 0,
+          "zh": "\"却\"是去声，在去声\"道\"前读\"半去\"（调值53），拼音不变：què。",
+          "en": "却 (fourth tone) is shortened to a half-fourth tone (pitch 53) before the fourth-tone 道; the written pinyin stays què."
+        },
+        {
+          "text": "海棠",
+          "rule": "半上声",
+          "base": "hǎi",
+          "read": "hǎi",
+          "value": "211",
+          "markChange": false,
+          "where": "却道海棠依旧。",
+          "pos": 2,
+          "zh": "\"海\"是上声，在非上声\"棠\"前读\"半上\"（调值211），拼音不变：hǎi。",
+          "en": "海 (third tone) is shortened to a half-third tone (pitch 211) before the non-third-tone 棠; the written pinyin stays hǎi."
+        },
+        {
+          "text": "否知",
+          "rule": "半上声",
+          "base": "fǒu",
+          "read": "fǒu",
+          "value": "211",
+          "markChange": false,
+          "where": "知否，知否？",
+          "pos": 1,
+          "zh": "\"否\"是上声，在非上声\"知\"前读\"半上\"（调值211），拼音不变：fǒu。",
+          "en": "否 (third tone) is shortened to a half-third tone (pitch 211) before the non-third-tone 知; the written pinyin stays fǒu."
+        }
+      ],
+      "tags": [
+        "season-spring"
       ]
     }
   ]

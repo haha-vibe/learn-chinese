@@ -402,7 +402,7 @@
 /* ============================ state ============================ */
 const DATA_KEY="poems.data.v3", VIEW_KEY="poems.viewed.v1", PREF_KEY="poems.pinyin.v1", VIEWMODE_KEY="poems.view.v1";
 const VIEW_META_KEY="poems.viewedMeta.v1";
-const GRADE_LABEL={1:"一年级",2:"二年级",3:"三年级",4:"四年级",5:"五年级",6:"六年级",7:"七年级"};
+const GRADE_LABEL={1:"一年级",2:"二年级",3:"三年级",4:"四年级",5:"五年级",6:"六年级",7:"七年级",8:"八年级",9:"九年级",10:"高中"};
 const VOL_LABEL={"上":"上册","下":"下册"};
 
 let GRADES=[];          // [{grade, poems:[...]}]
@@ -469,7 +469,7 @@ async function loadData(){
     // All fetches fire in parallel. Sequential awaits here would stack the
     // service worker's per-request network timeout (poor network / post-sleep
     // recovery): 4 stages × 6s ≈ 24s of blank page instead of one 6s wait.
-    const gradesP=Promise.all([1,2,3,4,5,6,7].map(g=>
+    const gradesP=Promise.all([1,2,3,4,5,6,7,8,9,10].map(g=>
       fetch("poems/poems-g"+g+".json",{cache:"reload"}).then(r=>{if(!r.ok)throw new Error("http "+r.status);return r.json();})
     ));
     const mediaP=fetch("poems/poems-media.json",{cache:"reload"}).then(r=>r.ok?r.json():{}).catch(()=>({}));
@@ -490,7 +490,7 @@ function renderImport(){
   root.innerHTML=`<div class="app-head"><h1>小学生必背古诗</h1></div>
     <div class="import">
       <p>无法自动载入诗歌数据（直接打开本地文件时浏览器会阻止读取）。<br>
-      请选择 <b>poems-g1.json … poems-g7.json</b>（可一次多选，亦可加入 poems-media.json、categories.json、rhetoric.json）。</p>
+      请选择 <b>poems-g1.json … poems-g10.json</b>（可一次多选，亦可加入 poems-media.json、categories.json、rhetoric.json）。</p>
       <p><label class="btn"><input id="fi" type="file" accept=".json,application/json" multiple style="display:none">📂 选择 JSON 文件</label></p>
       <p class="hint">提示：将本页与 JSON 文件一起放到网站（如 GitHub Pages）即可自动载入。</p>
     </div>`;

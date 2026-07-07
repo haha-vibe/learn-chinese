@@ -14,7 +14,7 @@
  *
  * Bump CACHE when you want to force-drop old caches.
  */
-const CACHE = 'learn-chinese-v13';
+const CACHE = 'learn-chinese-v14';
 const CORE_ASSETS = [
   './learnchinese.html',
   './poems.html',
@@ -28,6 +28,9 @@ const CORE_ASSETS = [
   './poems/poems-g5.json',
   './poems/poems-g6.json',
   './poems/poems-g7.json',
+  './poems/poems-g8.json',
+  './poems/poems-g9.json',
+  './poems/poems-g10.json',
   './poems/poems-media.json',
   './poems/categories.json',
   './poems/rhetoric.json',
