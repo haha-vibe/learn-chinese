@@ -4927,7 +4927,9 @@ let _voicesReady = false;
 
 function pickZhVoice() {
   if (!('speechSynthesis' in window)) return null;
-  const voices = speechSynthesis.getVoices();
+  // Apple's "character" voices are listed first but misread Chinese: use them last.
+  const toy = v => /^(Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley)\b/i.test(v.name) ? 1 : 0;
+  const voices = [...speechSynthesis.getVoices()].sort((a, b) => toy(a) - toy(b));
   if (!voices.length) return null;
   // Prefer Mandarin voices; zh-CN first, then any zh, then by name hints
   const zh = voices.filter(v => /^zh\b|^cmn\b/i.test(v.lang) || /\bzh[-_]/i.test(v.lang));

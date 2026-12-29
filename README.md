@@ -1,15 +1,18 @@
 # Learn Chinese
 
-Two self-contained, single-file web apps:
+Three self-contained, single-file web apps:
 
 - **认汉字** — [`learnchinese.html`](learnchinese.html): character learning with a
   progressive dictionary and spaced practice (data in [`hanzi/`](hanzi/)).
 - **小学古诗** — [`poems.html`](poems.html): primary-school poem recitation with
   pinyin, tone-sandhi highlighting, and audio/video (data in [`poems/`](poems/)).
+- **Math Terms 数学词汇** — [`math.html`](math.html): 468 English–Chinese math
+  terms for grades 4–9, Algebra 1, Geometry and trigonometry, with pinyin, bilingual hover hints, formulas,
+  text-to-speech, and view counts (data in [`math/`](math/)).
 
-Open either HTML file in a browser. Each app fetches its data from its own
-subfolder when served, and falls back to a manual file picker when opened via
-`file://`.
+Open any of the HTML files in a browser. Each app fetches its data from its own
+subfolder when served. Opened via `file://`, the first two fall back to a manual
+file picker; Math Terms loads by itself from `math/terms.js`.
 
 ## Contents
 
@@ -19,6 +22,8 @@ Shared, at the repo root:
 | --- | --- |
 | `learnchinese.html` | The 认汉字 (character-learning) app. |
 | `poems.html` | The 小学古诗 (poem-learning) app. |
+| `index.html` | Site front page; redirects to `math.html`. |
+| `math.html` | The Math Terms 数学词汇 (English–Chinese math vocabulary) app. |
 | `sw.js` | Shared service worker — network-first caching for offline use, plus a "new version / content updated" reload prompt for open tabs. Bump its `CACHE` on each deploy. |
 
 `hanzi/` — character-learning data & build script:
@@ -40,6 +45,14 @@ Shared, at the repo root:
 | `poems/poems-media.json` | Maps each poem to its audio (HK EDB Putonghua) and video links; `_credits` lists the credited sources in priority order. |
 | `poems/fetch-playlist-videos.py` | Syncs video links in `poems-media.json` from the credited playlists (requires `yt-dlp` and `zhconv`). |
 | `poems/playlist-cache/` | Browser-exported playlist HTML files used as fallback when yt-dlp cannot enumerate all items. Save as `<PLAYLIST_ID>.html`. |
+
+`math/` — math vocabulary data:
+
+| File | Description |
+| --- | --- |
+| `math/terms.json` | The terms, grouped by topic. Edit this file; field meanings are in its `meta.fields`. |
+| `math/terms.js` | Generated copy of `terms.json` that also loads on `file://`. |
+| `math/build-local.py` | Validates `terms.json` and regenerates `terms.js`. Run it after every edit. |
 
 ## License
 

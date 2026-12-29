@@ -24,21 +24,27 @@ recall it (**練習 / practice**) or take a multiple-choice + pinyin quiz
 
 ## File layout
 
-The repo holds **two apps**: `learnchinese.html` (认汉字) and `poems.html` (小学古诗).
-The two HTML files and the shared `sw.js` live at the root; each app's data and
-scripts live in its own subfolder (`hanzi/`, `poems/`).
+The repo holds **three apps**: `learnchinese.html` (认汉字), `poems.html` (小学古诗)
+and `math.html` (Math Terms 数学词汇).
+The HTML files and the shared `sw.js` live at the root; each app's data and
+scripts live in its own subfolder (`hanzi/`, `poems/`, `math/`).
 
 | File | Role |
 | --- | --- |
 | `learnchinese.html` | The 认汉字 app — HTML, CSS, and JS in one file (root). |
 | `poems.html` | The 小学古诗 app — single file (root). See "Poem media system" below. |
-| `sw.js` | Shared service worker; caches both apps' shells + subfolder data (root). |
+| `index.html` | Site front page: only redirects to `math.html` (keeps `?query`/`#hash`). `sw.js` caches it as both `./` and `./index.html` so the bare site URL opens offline. |
+| `math.html` | The Math Terms app — single file (root). See "Math terms" below. |
+| `sw.js` | Shared service worker; caches all apps' shells + subfolder data (root). |
 | `sw-updates.js` | Data-update detection half of the SW (bytes-as-truth check); loaded by `sw.js` via `importScripts`, shares its globals. Never add it to `CORE_ASSETS` — the SW registration caches it. |
 | `drive-sync.js` | Shared Google-Drive sync driver (root); loaded by both pages via a plain `<script src>` (no `defer` — must define `window.DriveSync` before the pages' inline boot code runs). Payload-agnostic: each page passes an adapter (`filename`, per-app `stateKey`/`enabledKey`, `buildPayload`/`mergePayload` — the same functions its file export/import uses, plus status/banner strings). IS in `CORE_ASSETS`. |
 | `hanzi/build-dict.py` | Offline script to (re)build the dictionary data (reads `../learnchinese.html`). |
 | `hanzi/tps-dictionary.json` | Generated dictionary the app consumes (readings, defs, examples, frequency rank, graded example words). |
 | `hanzi/cedict-supplement.json` | Supplemental CC-CEDICT entries. |
 | `hanzi/progressive-dictionary.txt` | Source word list for the build. |
+| `math/terms.json` | Math term data, the source of truth. Field docs are in its `meta.fields`. |
+| `math/terms.js` | **Generated** from `terms.json`; the same data as a classic script. Never edit by hand. |
+| `math/build-local.py` | Validates `terms.json` and writes `terms.js` (`--check` only verifies). |
 
 Each app is intentionally **one HTML file**: easy to share, host anywhere, or
 run offline. Prefer keeping it that way over splitting into modules. The
@@ -516,6 +522,47 @@ punctuation by `buildLine`/`buildTitle`, desyncing every pinyin syllable after
 it from its character. Swap such variants for their standard-range equivalent
 before adding a poem, and check with `[...text].filter(isHan).length ===
 pinyin.trim().split(/\s+/).length` per line.
+
+## Math terms (`math.html`)
+
+English → Chinese vocabulary for grades 4–9 plus US Prealgebra, Algebra 1 and
+Geometry and later trigonometry: 468 terms in 24 topic groups, UI in
+English with short Chinese glosses, terms in simplified characters.
+
+- **Data loading**: `math/terms.json` by `fetch` when served; on `file://`
+  (fetch is blocked) `math/terms.js` through a `<script>` tag, so a
+  double-clicked page loads by itself; a file picker only if both are missing.
+  **After editing `terms.json`, run `python3 math/build-local.py`** or local
+  mode shows old data.
+- **Grades** are approximate, one per system: `us` = California CCSSM, `cn` =
+  2022 national curriculum in 人教版 order, including the 2024–2026 books (e.g.
+  solving equations is now grade 7; 数对, 负数 and 百分数 are grade 6). Beijing
+  has no separate standard. California sets no grades in high school: `us` 9 =
+  the usual Algebra 1 year, 10 = later (Geometry on). `4` = grade 4 or earlier; `9`/`10`/`0` are defined in
+  `meta.fields`. The grade filter matches exactly, not cumulatively.
+  The system switch is California / Beijing / **Both**. Blue (`--us`) is always
+  California and red (`--cn`) always Beijing. In Both, a grade shows terms taught
+  in that grade in *either* system, and each card's stripe says which (split =
+  both; with All grades it means "taught somewhere in 4–9").
+- **Course** (`course`: any of `pre`, `alg`, `geo`) is a separate filter that
+  combines with the grade filter. It is absent on elementary basics and on terms
+  those courses do not use. Terms first taught after grade 9 in both systems show only with grade All, and have no
+  stripe in Both.
+- **Hint**: opens on hover, keyboard focus or tap of the Chinese term, with
+  pinyin, both descriptions, all formulas and any US/China difference (`note`).
+  Clicking the term also speaks it. The card shows every `eq`, one per line.
+- **Chinese speech**: rate 0.5. `pickVoices()` puts Apple's character voices
+  (Eddy, Flo…) last because they misread terms; `poems.html` (`pickVoice`) and
+  `learnchinese.html` (`pickZhVoice`) do the same, so keep the three lists equal. `sayZh()` swaps characters that
+  voices misread for a one-reading homophone (相 xiàng→象, 差→插, 率→律, 称→趁, 分子→芬子),
+  in the spoken text only. Add to `SAY` when another misreading turns up.
+- **Formulas** use a small backslash-free syntax (`frac{a}{b}`, `sqrt{x}`,
+  `x^2`…; `sin`, `cos`… and Greek letters are typed plainly) that `toMath()` turns into native MathML: no math library. A new
+  command must be added in both `toMath()` and `COMMANDS` in `build-local.py`.
+- **Progress**: `localStorage["math.progress.v1"]` = `{id:{v,s,at}}` (views,
+  times spoken, last ms). A view is a hint kept open 0.7 s, or a click, once per
+  opening. Term `id`s are the storage keys, so **never rename an id**. There is
+  no backup file or Drive sync for it. `math.prefs.v1` holds the filter settings.
 
 ## Conventions for future edits
 

@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google" content="notranslate">
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'self';
+               script-src 'self' 'unsafe-inline';
+               style-src 'self' 'unsafe-inline';
+               connect-src 'self';
+               base-uri 'self';
+               object-src 'none';">
+<title>Math Terms · 数学词汇</title>
+<script>
+/* Service worker registration + update prompts.
+ *  - Code change : the browser finds a new sw.js -> "new version" banner.
+ *  - Data change : on a timer / tab-focus the page asks the SW to diff the
+ *    cached CORE_ASSETS against the server by ETag; the SW posts DATA_CHANGED
+ *    -> "content updated" banner.
+ * The reload button always activates a waiting worker first (if one exists),
+ * so a simultaneous sw.js change is picked up by the same reload. */
+(function () {
+  if (!("serviceWorker" in navigator)) return;
+  var swReg = null, updating = false;
+
+  navigator.serviceWorker.addEventListener("controllerchange", function () {
+    console.log("[page] controllerchange event, updating flag =", updating);
+    if (!updating) return;            // ignore first-install claim; reload only after opt-in
+    updating = false;
+    console.log("[page] controllerchange: reloading (opted in via SKIP_WAITING)");
+    location.reload();
+  });
+  // Durable (localStorage, not SW memory) record of {url: lastNotifiedTag}.
+  // The SW is stateless and reports every current diff on every check; it's
+  // the page's job to only surface a banner for tags it hasn't shown before,
+  // since an idle SW can be silently killed and restarted by the browser
+  // between checks (routine, and much more frequent than the 30-min/tab-focus
+  // check interval) — an in-memory dedup on the SW side would get wiped right
+  // along with it and re-show the same already-seen change forever.
+  var NOTIFIED_KEY = "sw-notified-tags";
+  function readNotifiedTags() { try { return JSON.parse(localStorage.getItem(NOTIFIED_KEY) || "{}"); } catch (e) { return {}; } }
+  function writeNotifiedTags(obj) { try { localStorage.setItem(NOTIFIED_KEY, JSON.stringify(obj)); } catch (e) {} }
+  // Per URL we keep EVERY tag already surfaced (bounded), not just the last
+  // one: GitHub Pages' CDN ping-pongs between validator generations (an
+  // edge-cache hit and an origin miss serve different mtime-based ETags for
+  // identical bytes), so remembering only the last tag re-bannered on every
+  // A<->B flip — reproduced on every sleep/wake. Older builds stored a bare
+  // string; seenTags() reads both formats.
+  function seenTags(known, url) { var v = known[url]; return Array.isArray(v) ? v : (v ? [v] : []); }
+
+  navigator.serviceWorker.addEventListener("message", function (e) {
+    console.log("[page] message from SW:", e.data);
+    if (!e.data || e.data.type !== "DATA_CHANGED") return;
+    var files = e.data.files || [];
+    var known = readNotifiedTags();
+    var fresh = files.filter(function (f) { return seenTags(known, f.url).indexOf(f.tag) === -1; });
+    console.log("[page] DATA_CHANGED: received", files.length, "| already notified (skip):", files.length - fresh.length, "| fresh:", fresh);
+    if (!fresh.length) return;
+    fresh.forEach(function (f) { known[f.url] = seenTags(known, f.url).concat(f.tag).slice(-8); });
+    writeNotifiedTags(known);
+    showBar("内容已更新 · Content updated", "DATA_CHANGED (new): " + JSON.stringify(fresh.map(function (f) { return f.url; })));
+  });
+
+  function showBar(label, reason) {
+    if (document.getElementById("sw-update-bar")) { console.log("[page] showBar: already showing, skip. reason =", reason); return; }
+    console.log("[page] showBar:", label, "| reason:", reason);
+    var bar = document.createElement("div");
+    bar.id = "sw-update-bar";
+    bar.setAttribute("style", "position:fixed;left:0;right:0;bottom:0;z-index:99999;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 16px;background:#2b2520;color:#fdf6e9;font:14px/1.4 system-ui,-apple-system,sans-serif;box-shadow:0 -2px 12px rgba(0,0,0,.25)");
+    var msg = document.createElement("span"); msg.textContent = label;
+    var btn = document.createElement("button"); btn.textContent = "刷新 / Reload";
+    btn.setAttribute("style", "border:0;border-radius:999px;padding:6px 16px;cursor:pointer;background:#f0a868;color:#2b2520;font:600 14px system-ui,sans-serif");
+    btn.onclick = function () {
+      btn.disabled = true; btn.textContent = "…";
+      console.log("[page] Reload clicked. swReg.waiting =", !!(swReg && swReg.waiting));
+      if (swReg && swReg.waiting) { updating = true; swReg.waiting.postMessage({ type: "SKIP_WAITING" }); }
+      else { location.reload(); }
+    };
+    var x = document.createElement("button"); x.textContent = "✕"; x.title = "稍后";
+    x.setAttribute("style", "border:0;background:transparent;color:#fdf6e9;cursor:pointer;font-size:16px;opacity:.7");
+    x.onclick = function () { console.log("[page] banner dismissed by user"); bar.remove(); };
+    bar.appendChild(msg); bar.appendChild(btn); bar.appendChild(x);
+    document.body.appendChild(bar);
+  }
+
+  window.addEventListener("load", function () {
+    // updateViaCache:"none" — reg.update() must byte-check the importScripts'ed
+    // sw-updates.js against the network, not the HTTP cache (max-age=600 would
+    // delay picking up its changes).
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (reg) {
+      swReg = reg;
+      console.log("[page] SW registered. reg.waiting =", !!reg.waiting, "| controller =", !!navigator.serviceWorker.controller);
+      if (reg.waiting && navigator.serviceWorker.controller) showBar("发现新版本 · New version available", "reg.waiting already set on register");
+      reg.addEventListener("updatefound", function () {
+        console.log("[page] updatefound event");
+        var nw = reg.installing; if (!nw) return;
+        nw.addEventListener("statechange", function () {
+          console.log("[page] installing worker statechange:", nw.state);
+          if (nw.state === "installed" && navigator.serviceWorker.controller) showBar("发现新版本 · New version available", "installing worker reached 'installed'");
+        });
+      });
+      var check = function (why) {
+        console.log("[page] check() triggered by:", why, "| reg.waiting =", !!reg.waiting, "| controller =", !!navigator.serviceWorker.controller);
+        reg.update().catch(function (err) { console.log("[page] reg.update() failed:", err && err.message); });   // code / sw.js change
+        if (navigator.serviceWorker.controller) {
+          console.log("[page] posting CHECK_UPDATES to controller");
+          navigator.serviceWorker.controller.postMessage({ type: "CHECK_UPDATES" }); // data change
+        }
+      };
+      setInterval(function () { check("30-min timer"); }, 30 * 60 * 1000);
+      document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") check("tab-focus"); });
+    }).catch(function (err) { console.log("[page] SW registration failed:", err && err.message); });
+  });
+})();
+</script>
+<style>
+  :root{
+    --bg:#fbf6ec; --card:#fffdf8; --ink:#2b2520; --muted:#756b5d;
+    --line:#e7ddc9; --accent:#b5651d; --accent2:#0b7285; --good:#2f9e44; --ring:#f0a868;
+    --us:#1d6fb8; --cn:#c0392b;                     /* California / Beijing */
+    --shadow:0 1px 3px rgba(80,60,30,.10),0 6px 18px rgba(80,60,30,.06);
+    --kai:"Kaiti SC","STKaiti","KaiTi","楷体",serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+    -webkit-text-size-adjust:100%; line-height:1.5;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:18px 16px 60px}
+  a{color:var(--accent)}
+  button{font-family:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+
+  .app-head{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin:6px 0 4px}
+  .app-head h1{font-size:28px;margin:0}
+  .app-head h1 span{font-family:var(--kai);letter-spacing:2px;margin-left:6px}
+  .app-head nav{margin-left:auto;display:flex;gap:14px;font-size:14px}
+  .lead{color:var(--muted);font-size:14px;margin:0 0 14px;max-width:70ch}
+
+  .tools{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 16px;margin:0 -16px;background:var(--bg)}
+  @media (min-width:760px){ .tools{position:sticky;top:0;z-index:5} }
+  .search{flex:1 1 220px;min-width:0;border:1px solid var(--line);border-radius:999px;padding:8px 16px;font:inherit;font-size:15px;background:var(--card);color:inherit}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:var(--card);overflow:hidden}
+  .seg button,.toggle{border:0;background:transparent;padding:7px 12px;font-size:14px;cursor:pointer;white-space:nowrap}
+  .seg button + button{border-left:1px solid var(--line)}
+  .seg button:focus-visible{outline-offset:-2px}
+  .toggle{border:1px solid var(--line);border-radius:999px;background:var(--card)}
+  .seg button[aria-pressed=true],.toggle[aria-pressed=true]{background:var(--accent);color:#fff}
+
+  .seg button[data-val=us][aria-pressed=true]{background:var(--us)}
+  .seg button[data-val=cn][aria-pressed=true]{background:var(--cn)}
+  .seg button[data-val=both][aria-pressed=true]{background:linear-gradient(90deg,var(--us) 50%,var(--cn) 50%)}
+  .legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;margin:0 0 10px}
+  .legend:empty{display:none}
+  .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+  .legend .us,.card.in-us::before{background:var(--us)}
+  .legend .cn,.card.in-cn::before{background:var(--cn)}
+  .legend .both{background:linear-gradient(90deg,var(--us) 50%,var(--cn) 50%)}
+  .card.in-us.in-cn::before{background:linear-gradient(var(--us) 50%,var(--cn) 50%)}
+  .card.in-us,.card.in-cn{position:relative;overflow:hidden;padding-left:17px}
+  .card.in-us::before,.card.in-cn::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px}
+  .g{display:inline-block;border:1px solid currentColor;border-radius:6px;padding:0 5px;margin-right:4px;white-space:nowrap}
+  .g.us{color:var(--us)} .g.cn{color:var(--cn)}
+  .g.us.on{background:var(--us);border-color:var(--us);color:#fff}
+  .g.cn.on{background:var(--cn);border-color:var(--cn);color:#fff}
+
+  .jump{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 22px}
+  .jump a{font-size:13px;text-decoration:none;color:var(--accent2);border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 11px}
+  .jump a:hover{border-color:var(--accent2)}
+  .status{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin:4px 0 10px}
+  .linkbtn{border:0;background:none;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer;font-size:13px}
+  .bar{flex:1;height:8px;background:var(--line);border-radius:999px;overflow:hidden;min-width:60px;max-width:240px}
+  .bar > i{display:block;height:100%;background:var(--good);width:0;transition:width .3s ease}
+
+  .group{margin:0 0 30px;scroll-margin-top:115px}
+  .group-head{display:flex;align-items:center;gap:4px 12px;margin:0 0 10px;flex-wrap:wrap}
+  .group-head h2{font-size:19px;margin:0}
+  .group-head h2 span{font-weight:400;color:var(--muted);margin-left:6px}
+  .group-head .n{color:var(--muted);font-size:13px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:11px 12px 9px;display:flex;flex-direction:column;gap:4px;min-width:0}
+  .card.viewed{border-color:#b9d8b4}
+  .row{display:flex;align-items:center;gap:6px;justify-content:space-between}
+  .en{font-size:16px;font-weight:600;line-height:1.25;min-width:0;overflow-wrap:anywhere}
+  .say{flex:none;border:1px solid var(--line);background:transparent;border-radius:999px;font-size:12px;line-height:1;padding:7px 9px;cursor:pointer;color:var(--accent2);white-space:nowrap}
+  .say:hover{border-color:var(--accent2)}
+  .say.on,.zh.on{background:rgba(11,114,133,.14)}
+  .zh{border:0;background:none;padding:2px 4px;margin:0 -4px;border-radius:8px;text-align:left;cursor:help;min-width:0;display:flex;flex-wrap:wrap;gap:0 3px;align-items:flex-end}
+  .zh:hover{background:rgba(240,168,104,.18)}
+  .ch{display:inline-flex;flex-direction:column;align-items:center}
+  .ch i{font-style:normal;font-size:12px;line-height:1.3;color:var(--muted);white-space:nowrap}
+  .ch b{font-family:var(--kai);font-weight:700;font-size:23px;line-height:1.2}
+  .zh .ch b{border-bottom:1px dotted var(--ring)}
+  body.nopy .card .ch i{display:none}
+  .eq{min-height:26px;display:flex;align-items:center;overflow:hidden;white-space:nowrap}
+  math{font-size:16px;color:var(--ink)}
+  .foot{margin-top:auto;padding-top:3px;display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}
+  .card.viewed .cnt{color:#237a35;font-weight:600}
+  .empty{text-align:center;color:var(--muted);padding:50px 16px}
+
+  #hint{position:fixed;z-index:50;display:none;width:min(380px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;background:#fff;border:1px solid var(--ring);border-radius:14px;box-shadow:0 10px 34px rgba(60,40,10,.24);padding:13px 15px;font-size:14.5px;pointer-events:none}
+  #hint .big{display:flex;flex-wrap:wrap;gap:0 5px;align-items:flex-end}
+  #hint .big .ch i{font-size:15px;color:var(--accent)}
+  #hint .big .ch b{font-size:32px}
+  #hint .sub{color:var(--muted);font-size:13px}
+  #hint .eqs{margin:8px 0;padding:8px 10px;background:var(--bg);border-radius:9px;display:grid;gap:7px}
+  #hint .eqs .eq{min-height:0}
+  #hint math{font-size:18px}
+  #hint p{margin:6px 0}
+  #hint .note{border-top:1px solid var(--line);padding-top:6px;color:#7a4312;font-size:13.5px}
+  #hint svg{display:block;width:210px;max-width:100%;height:auto;margin:6px auto}
+
+  .import{max-width:560px;margin:50px auto;text-align:center}
+  .pick{display:inline-block;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 18px;cursor:pointer}
+  .pick:focus-within{outline:2px solid var(--accent2)}
+  #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:10px;font-size:14px;max-width:calc(100vw - 24px);display:none;z-index:60}
+  footer{color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);padding-top:12px;margin-top:10px}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body class="notranslate">
+<div class="wrap" id="root"></div>
+<div id="hint" role="tooltip"></div>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const isHan=c=>/[一-鿿]/.test(c);
+const root=$("#root"), hint=$("#hint");
+let GROUPS=[], BYID={};
+
+/* ============================ storage ============================ */
+const K_PROG="math.progress.v1", K_PREF="math.prefs.v1", K_CACHE="math.terms.cache";
+function read(k,d){ try{ return JSON.parse(localStorage.getItem(k))||d; }catch(e){ return d; } }
+function write(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+let prog=read(K_PROG,{});                       // {termId:{v:views, s:times spoken, at:ms}}
+const pref=Object.assign({sys:"us",course:"all",grade:0,show:"all",py:true},read(K_PREF,{}));
+const views=id=>(prog[id]&&prog[id].v)||0;
+function bump(id,key){
+  prog=read(K_PROG,{});                         // re-read: another tab may have written
+  const r=prog[id]||(prog[id]={v:0,s:0});
+  r[key]=(r[key]||0)+1; r.at=Date.now();
+  write(K_PROG,prog); refreshCounts(id);
+}
+
+/* ============================ data loading ============================
+   Served over http(s): fetch terms.json. Opened as a local file: browsers block
+   fetch() there, so load terms.js (the same data, generated by
+   math/build-local.py) through a <script> tag. If neither is available (the
+   HTML was copied on its own), ask for the JSON file and remember it. */
+const valid=d=>!!(d&&Array.isArray(d.groups)&&d.groups.length&&d.groups.every(g=>Array.isArray(g.terms)));
+function loadScript(){
+  return new Promise(res=>{
+    const s=document.createElement("script"); s.src="math/terms.js";
+    s.onload=()=>res(window.MATH_TERMS); s.onerror=()=>res(null);
+    document.head.appendChild(s);
+  });
+}
+async function loadData(){
+  if(location.protocol!=="file:"){
+    try{
+      const r=await fetch("math/terms.json",{cache:"reload"});
+      if(r.ok){ const d=await r.json(); if(valid(d)) return d; }
+    }catch(e){ console.log("[page] terms.json failed, trying terms.js:",e&&e.message); }
+  }
+  const d=await loadScript(); if(valid(d)) return d;
+  const c=read(K_CACHE,null); return valid(c)?c:null;
+}
+function renderImport(){
+  root.innerHTML=`<div class="import"><h1>Math Terms · 数学词汇</h1>
+    <p>The word list could not be loaded automatically. Choose <b>math/terms.json</b>.<br>无法自动载入词汇数据，请选择 math/terms.json。</p>
+    <p><label class="pick">Choose JSON file · 选择文件<input type="file" accept=".json,application/json" style="position:absolute;opacity:0;width:1px"></label></p></div>`;
+  $("input",root).onchange=async e=>{
+    let d=null; try{ d=JSON.parse(await e.target.files[0].text()); }catch(_){}
+    if(!valid(d)){ toast("That file is not the math word list. · 不是数学词汇文件"); return; }
+    write(K_CACHE,d); start(d);
+  };
+}
+
+/* ============================ formulas -> MathML ============================
+   Mini-syntax (documented in terms.json meta.fields.eq):
+   frac{a}{b} sqrt{a} root{n}{a} bar{a} vec{a} cases{a}{b} text{a} x^2 x_{12} */
+function toMath(src){
+  let i=0;
+  const cmd=/(frac|sqrt|root|bar|vec|cases|text)\{/y, num=/\d+(?:,\d{3})*(?:\.\d+|\.(?=bar\{))?[°%]?/y, han=/[一-鿿]+/y, fn=/(?:arc)?(?:sin|cos|tan)(?![a-z])|(?:cot|sec|csc)(?![a-z])/y;
+  const at=re=>{ re.lastIndex=i; const m=re.exec(src); if(m) i=re.lastIndex; return m; };
+  const row=a=>a.length===1?a[0]:`<mrow>${a.join("")}</mrow>`;
+  const group=()=>{ i++; const a=seq(); i++; return row(a); };         // "{" ... "}"
+  const mo=(c,x="")=>`<mo${x}>${esc(c)}</mo>`;
+  // Words are <mi>, not <mtext>: MathML counts mtext as blank space, which drops the gaps around "max − min".
+  const word=t=>`<mi mathvariant="normal">${t}</mi>`;
+  function atom(prefix){
+    let m;
+    if(m=at(cmd)){
+      i--;
+      if(m[1]==="text"){ const e=src.indexOf("}",i), t=src.slice(i+1,e); i=e+1; return word(esc(t).replace(/^ | $/g,"&nbsp;")); }
+      const a=group();
+      switch(m[1]){
+        case "frac":  return `<mfrac>${a}${group()}</mfrac>`;
+        case "sqrt":  return `<msqrt>${a}</msqrt>`;
+        case "root":  return `<mroot>${group()}${a}</mroot>`;
+        case "bar":   return `<mover accent="true">${a}${mo("‾",' stretchy="true"')}</mover>`;
+        case "vec":   return `<mover accent="true">${a}${mo("→",' stretchy="true"')}</mover>`;
+        case "cases": { const td=x=>`<mtr><mtd style="text-align:left">${x}</mtd></mtr>`;
+                        return `<mrow>${mo("{",' stretchy="true" form="prefix"')}<mtable>${td(a)}${td(group())}</mtable></mrow>`; }
+      }
+    }
+    if(m=at(num)) return `<mn>${m[0]}</mn>`;
+    if(m=at(han)||at(fn)) return word(m[0]);
+    if(src[i]==="{") return group();
+    const c=src[i++];
+    if(/[A-Za-zα-ωΔ]/.test(c)){ let p=""; while(src[i]==="′") p+=src[i++]; return `<mi>${c}${p}</mi>`; }
+    if("△∠↻↺$".includes(c)) return `<mi mathvariant="normal">${c}</mi>`;
+    if(c==="❴"||c==="❵") return mo(c==="❴"?"{":"}",' stretchy="false"');
+    if("()[]|".includes(c)) return mo(c,' stretchy="false"'+(c==="|"?' lspace="0" rspace="0"':""));
+    if("−+±∓".includes(c)) return mo(c,prefix?' form="prefix" lspace="0" rspace="0"':' form="infix"');
+    return mo(c);
+  }
+  function seq(){
+    const out=[], gap='<mspace width=".17em"></mspace>'; let prefix=true;
+    while(i<src.length&&src[i]!=="}"){
+      if(src[i]===" "){ let n=0; while(src[i]===" "){ n++; i++; } if(n>1){ out.push('<mspace width="1em"></mspace>'); prefix=true; } continue; }
+      const c=src[i], f=at(fn); if(f) i-=f[0].length;
+      if(f&&out.length&&!prefix&&!/^<(mo|mspace)/.test(out.at(-1))) out.push(gap); let a=atom(prefix);
+      let sub="", sup="";
+      while(src[i]==="_"||src[i]==="^"){ const k=src[i++], x=atom(true); if(k==="_") sub=x; else sup=x; }
+      if(sub&&sup) a=`<msubsup>${a}${sub}${sup}</msubsup>`; else if(sub) a=`<msub>${a}${sub}</msub>`; else if(sup) a=`<msup>${a}${sup}</msup>`;
+      out.push(a); if(f&&!/^ *\(/.test(src.slice(i))) out.push(gap); prefix="=<>≤≥≈≠(,:→|".includes(c);
+    }
+    return out;
+  }
+  return `<math displaystyle="true">${row(seq())}</math>`;
+}
+/* Shrink formulas that are wider than their box; too-small ones are left to the hint. */
+function fitEqs(scope,min){
+  const boxes=[...scope.querySelectorAll(".eq")].filter(b=>b.firstElementChild);
+  const m=boxes.map(b=>[b,b.clientWidth,b.firstElementChild.getBoundingClientRect().width]);
+  for(const [b,w,need] of m){
+    if(!w||need<=w) continue;
+    const k=(w-2)/need, base=parseFloat(getComputedStyle(b.firstElementChild).fontSize);
+    if(k<min) b.textContent="…"; else b.firstElementChild.style.fontSize=(base*k)+"px";
+  }
+}
+
+/* ============================ text to speech ============================ */
+const TTS="speechSynthesis" in window;
+let voices={zh:null,en:null}, speakingBtn=null;
+function pickVoices(){
+  // Apple's small "character" voices come first in the list but misread Chinese (圆周率 as "shuài"): use them last.
+  const toy=v=>/^(Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley)\b/i.test(v.name)?1:0;
+  const vs=[...(speechSynthesis.getVoices()||[])].sort((a,b)=>toy(a)-toy(b)), f=re=>vs.find(v=>re.test(v.lang));
+  voices={zh:f(/^(zh|cmn)[-_](Hans[-_])?CN/i)||f(/^(zh|cmn)(?![-_](Hant[-_])?HK)/i)||null, en:f(/^en[-_]US/i)||f(/^en/i)||null, any:vs.length>0};
+}
+if(TTS){ pickVoices(); speechSynthesis.onvoiceschanged=pickVoices; }
+/* Voices guess the reading of some characters wrong (差 as chà, 率 as shuài). Where our pinyin has the
+   reading below, speak a same-sounding character that has only one reading. Never shown on screen. */
+const SAY={"相xiàng":"象","差chā":"插","率lǜ":"律","称chèn":"趁"};
+function sayZh(t){
+  const p=t.pinyin.split(" "); let k=0;
+  return [...t.zh].map(c=>isHan(c)?SAY[c+p[k++]]||c:c).join("").replace(/分子/g,"芬子");
+}
+function speak(id,lang,btn){
+  if(!TTS){ toast("This browser has no text-to-speech. · 浏览器不支持语音合成"); return; }
+  if(lang==="zh"&&voices.any&&!voices.zh) toast("No Mandarin voice is installed on this device. · 本机没有安装普通话语音");
+  const t=BYID[id];
+  const u=new SpeechSynthesisUtterance(lang==="zh"?sayZh(t):t.en.replace(/\s*\(.*\)/,""));
+  u.lang=lang==="zh"?"zh-CN":"en-US"; if(voices[lang]) u.voice=voices[lang]; u.rate=lang==="zh"?.5:.9;
+  if(speechSynthesis.speaking||speechSynthesis.pending) speechSynthesis.cancel();
+  if(speakingBtn) speakingBtn.classList.remove("on");
+  speakingBtn=btn; btn.classList.add("on");
+  u.onend=u.onerror=()=>{ btn.classList.remove("on"); if(speakingBtn===btn) speakingBtn=null; };
+  speechSynthesis.speak(u);
+  if(lang==="zh") bump(id,"s");
+}
+
+/* ============================ rendering ============================ */
+function hanzi(zh,py){
+  const p=py.split(" "); let k=0;
+  return [...zh].map(c=>`<span class="ch"><i>${isHan(c)?esc(p[k++]||""):"&nbsp;"}</i><b>${esc(c)}</b></span>`).join("");
+}
+const CN_G={4:"四",5:"五",6:"六",7:"七",8:"八",9:"九"};
+const shortG=(s,g)=>g===0?"–":g===4?"≤4":g>9?"HS":String(g);
+function longG(s,g){
+  if(g===0) return "not a standard topic";
+  if(s==="us") return g>9?"high school, after grade 9":g===9?"grade 9 (the usual Algebra 1 year)":g===4?"grade 4 or earlier":"grade "+g;
+  return g>9?"高中 (high school)":CN_G[g]+"年级"+(g===4?"或更早":"")+" (grade "+g+(g===4?" or earlier)":")");
+}
+const COURSE={pre:"Prealgebra",alg:"Algebra 1",geo:"Geometry"};
+const strip=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+function indexTerm(t){
+  t._en=strip([t.en].concat(t.enAlt||[]).join(" | "));
+  t._zh=[t.zh].concat((t.zhAlt||[]).map(a=>a[0])).join(" ");
+  t._py=strip([t.pinyin].concat((t.zhAlt||[]).map(a=>a[1])).join("|")).replace(/ /g,"");
+}
+let query="";
+/* Is the term in this system's selected grade (or, with "All", anywhere in 4-9)? */
+const inSys=(t,s)=>pref.grade?t[s]===pref.grade:t[s]>=4&&t[s]<=9;
+const active=s=>pref.sys===s||pref.sys==="both";
+function matches(t){
+  if(pref.grade&&!["us","cn"].some(s=>active(s)&&inSys(t,s))) return false;
+  if(pref.course!=="all"&&!(t.course||[]).includes(pref.course)) return false;
+  if(pref.show==="new"&&views(t.id)) return false;
+  if(pref.show==="viewed"&&!views(t.id)) return false;
+  const q=strip(query.trim()); if(!q) return true;
+  return t._en.includes(q)||t._zh.includes(q)||t._py.includes(q.replace(/ /g,""));
+}
+function cardHtml(t){
+  const v=views(t.id);
+  const stripe=pref.sys==="both"?["us","cn"].filter(s=>inSys(t,s)).map(s=>" in-"+s).join(""):"";
+  return `<div class="card${stripe}${v?" viewed":""}" data-id="${t.id}">
+    <div class="row"><span class="en">${esc(t.en)}</span><button class="say" data-say="en" aria-label="Say ${esc(t.en)} in English">🔊 EN</button></div>
+    <div class="row"><button class="zh" lang="zh-Hans" aria-label="${esc(t.zh+" "+t.pinyin)}">${hanzi(t.zh,t.pinyin)}</button><button class="say" data-say="zh" aria-label="Say ${esc(t.zh)} in Chinese">🔊 中</button></div>
+    ${(t.eq||[""]).map(e=>`<div class="eq">${e?toMath(e):""}</div>`).join("")}
+    <div class="foot"><span title="Grade in California (US) and Beijing (CN)">${gradeTag(t,"us")}${gradeTag(t,"cn")}</span><span class="cnt">${cntText(v)}</span></div>
+  </div>`;
+}
+const gradeTag=(t,s)=>`<span class="g ${s}${active(s)&&inSys(t,s)?" on":""}">${s.toUpperCase()} ${shortG(s,t[s])}</span>`;
+const cntText=v=>v?`viewed ${v}×`:"new";
+const histText=id=>{ const s=(prog[id]&&prog[id].s)||0; return cntText(views(id))+(s?`, heard ${s}×`:""); };
+const seg=(key,label,opts)=>`<span class="seg" role="group" aria-label="${label}">${opts.map(([v,l])=>`<button data-pref="${key}" data-val="${v}" aria-pressed="${String(pref[key])===String(v)}">${l}</button>`).join("")}</span>`;
+function renderShell(){
+  root.innerHTML=`
+    <header class="app-head"><h1>Math Terms<span lang="zh-Hans">数学词汇</span></h1>
+      <nav><a href="learnchinese.html" lang="zh-Hant">認漢字</a><a href="poems.html" lang="zh-Hans">古诗</a></nav></header>
+    <p class="lead">Grades 4–9, plus high school Geometry and trigonometry, English to Chinese. Point at a Chinese term for its meaning; click it to hear it. <span lang="zh-Hans">鼠标移到中文上看解释，点击听发音。</span></p>
+    <div class="tools">
+      <input class="search" type="search" placeholder="Search English, 中文 or pinyin" aria-label="Search terms">
+      ${seg("grade","Grade",[[0,"All"],[4,"≤4"],[5,"5"],[6,"6"],[7,"7"],[8,"8"],[9,"9"]])}
+      ${seg("sys","Grade system",[["us","California"],["cn","Beijing 北京"],["both","Both"]])}
+      ${seg("course","Course",[["all","Any course"],["pre","Prealgebra"],["alg","Algebra 1"],["geo","Geometry"]])}
+      ${seg("show","Progress filter",[["all","All"],["new","New"],["viewed","Viewed"]])}
+      <button class="toggle" id="py" aria-pressed="${pref.py}">Pinyin</button>
+    </div>
+    <div class="status"><span id="total"></span><span class="bar"><i id="totalbar"></i></span><button class="linkbtn" id="reset">Reset progress</button></div>
+    <div class="legend"></div>
+    <nav class="jump" aria-label="Topics"></nav>
+    <main></main>
+    <footer>Grades are approximate: California follows the Common Core (CCSSM) sequence; Beijing follows the 2022 national curriculum as ordered in the 人教版 textbooks. ≤4 = grade 4 or earlier, HS = high school after grade 9, – = not a standard topic. Courses are the US ones; a term can belong to several. California sets no grades in high school, so grade 9 there means Algebra 1. Terms first taught after grade 9 appear when the grade is All. View counts stay in this browser.</footer>`;
+  $(".search").oninput=e=>{ query=e.target.value; renderList(); };
+  $("#py").onclick=e=>{ pref.py=!pref.py; write(K_PREF,pref); e.currentTarget.setAttribute("aria-pressed",pref.py); document.body.classList.toggle("nopy",!pref.py); };
+  $("#reset").onclick=()=>{ if(confirm("Clear all view counts? This cannot be undone.\n清除所有学习记录？")){ prog={}; write(K_PROG,prog); renderList(); } };
+  root.querySelectorAll("[data-pref]").forEach(b=>b.onclick=()=>{
+    const k=b.dataset.pref; pref[k]=k==="grade"?+b.dataset.val:b.dataset.val; write(K_PREF,pref);
+    root.querySelectorAll(`[data-pref=${k}]`).forEach(x=>x.setAttribute("aria-pressed",x===b));
+    renderList();
+  });
+  document.body.classList.toggle("nopy",!pref.py);
+}
+function renderList(){
+  hideHint();
+  const shown=GROUPS.map(g=>[g,g.terms.filter(matches)]).filter(x=>x[1].length);
+  const all=shown.flatMap(x=>x[1]), n=(u,c)=>all.filter(t=>inSys(t,"us")===u&&inSys(t,"cn")===c).length;
+  const where=pref.grade?"in grade "+(pref.grade===4?"4 or earlier":pref.grade):"in grades 4–9";
+  $(".legend").innerHTML=pref.sys!=="both"?"":`<span><i class="us"></i>California only: ${n(true,false)}</span><span><i class="cn"></i>Beijing only 北京: ${n(false,true)}</span><span><i class="both"></i>Both: ${n(true,true)}</span><span>${where}</span>${!pref.grade&&n(false,false)?`<span>After grade 9 (no stripe): ${n(false,false)}</span>`:""}`;
+  $(".jump").innerHTML=shown.map(([g])=>`<a href="#g-${g.id}">${esc(g.en)}</a>`).join("");
+  $("main").innerHTML=shown.map(([g,ts])=>`<section class="group" id="g-${g.id}" data-g="${g.id}">
+      <div class="group-head"><h2>${esc(g.en)}<span lang="zh-Hans">${esc(g.zh)}</span></h2><span class="bar"><i></i></span><span class="n"></span></div>
+      <div class="grid">${ts.map(cardHtml).join("")}</div></section>`).join("")
+    ||`<div class="empty">No terms match. Try another grade or clear the search.<br>没有符合条件的词。</div>`;
+  fitEqs($("main"),.68); refreshCounts();
+}
+function refreshCounts(id){
+  if(id){ const c=$(`.card[data-id="${id}"]`), v=views(id); if(c&&v){ c.classList.add("viewed"); $(".cnt",c).textContent=cntText(v); } }
+  let all=0, seen=0, total=0;
+  for(const g of GROUPS){
+    const n=g.terms.filter(t=>views(t.id)).length; all+=g.terms.length; seen+=n;
+    for(const t of g.terms) total+=views(t.id);
+    const s=$(`[data-g="${g.id}"]`); if(s){ $(".bar i",s).style.width=100*n/g.terms.length+"%"; $(".n",s).textContent=`${n} of ${g.terms.length} viewed`; }
+  }
+  $("#total").textContent=`${seen} of ${all} terms viewed · ${total} view${total===1?"":"s"} in total`;
+  $("#totalbar").style.width=100*seen/all+"%";
+}
+
+/* ============================ hover hint ============================
+   Opens on hover, keyboard focus or tap. Staying open for a moment (or a click)
+   counts as one view; sweeping the mouse across the page does not. */
+const FIG={transversal:`<svg viewBox="0 0 210 130" role="img" aria-label="Lines a and b crossed by a transversal; angles 1 to 4 at the top crossing and 5 to 8 at the bottom crossing, clockwise from upper left" font-family="system-ui,sans-serif" font-size="13" fill="#2b2520">
+  <g stroke="#b5651d" stroke-width="2"><path d="M15 42H185M15 92H185"/><path d="M62 122 138 8" stroke="#0b7285"/></g>
+  <text x="191" y="46" font-style="italic">a</text><text x="191" y="96" font-style="italic">b</text>
+  <text x="95" y="35">1</text><text x="125" y="35">2</text><text x="117" y="58">3</text><text x="88" y="58">4</text>
+  <text x="62" y="85">5</text><text x="92" y="85">6</text><text x="84" y="108">7</text><text x="54" y="108">8</text></svg>`};
+let anchor=null, openT=null, viewT=null, counted=false;
+const idOf=e=>e.closest(".card").dataset.id;
+function countView(){ clearTimeout(viewT); if(anchor&&!counted){ counted=true; const id=idOf(anchor); bump(id,"v"); $(".vn",hint).textContent=histText(id); } }
+function showHint(a){
+  if(anchor===a) return;
+  hideHint(); anchor=a; counted=false;
+  const t=BYID[idOf(a)];
+  hint.innerHTML=`<div class="big" lang="zh-Hans">${hanzi(t.zh,t.pinyin)}</div>
+    <div><b>${esc(t.en)}</b>${t.enAlt?` <span class="sub">also: ${esc(t.enAlt.join(", "))}</span>`:""}</div>
+    ${t.zhAlt?`<div class="sub">也叫 ${t.zhAlt.map(x=>esc(x[0]+" "+x[1])).join("，")}</div>`:""}
+    ${t.eq?`<div class="eqs">${t.eq.map(e=>`<div class="eq">${toMath(e)}</div>`).join("")}</div>`:""}
+    ${FIG[t.fig]||""}
+    <p>${esc(t.descEn)}</p><p lang="zh-Hans">${esc(t.descZh)}</p>
+    ${t.note?`<p class="note">${esc(t.note)}</p>`:""}
+    <div class="sub"><span style="color:var(--us)">California: ${longG("us",t.us)}</span> · <span style="color:var(--cn)">北京: ${longG("cn",t.cn)}</span> · <span class="vn">${histText(t.id)}</span>${t.course?`<br>US course: ${t.course.map(c=>COURSE[c]).join(", ")}`:""}</div>`;
+  hint.style.display="block"; hint.scrollTop=0; fitEqs(hint,.3); place();
+  a.setAttribute("aria-describedby","hint");
+  viewT=setTimeout(countView,700);
+}
+function place(){
+  const r=anchor.getBoundingClientRect(), b=hint.getBoundingClientRect(), W=document.documentElement.clientWidth, H=window.innerHeight;
+  if(r.bottom<0||r.top>H){ hideHint(); return; }
+  hint.style.left=Math.max(8,Math.min(r.left,W-b.width-8))+"px";
+  const below=r.bottom+8, above=r.top-b.height-8;
+  hint.style.top=(below+b.height<=H-8?below:above>=8?above:Math.max(8,H-b.height-8))+"px";
+}
+function hideHint(){
+  clearTimeout(openT); clearTimeout(viewT);
+  if(anchor) anchor.removeAttribute("aria-describedby");
+  anchor=null; hint.style.display="none";
+}
+const termAt=e=>e.target.closest&&e.target.closest(".zh");
+document.addEventListener("pointerover",e=>{
+  if(e.pointerType==="touch") return;
+  const a=termAt(e); if(!a||a.contains(e.relatedTarget)) return;
+  clearTimeout(openT); openT=setTimeout(()=>showHint(a),120);
+});
+document.addEventListener("pointerout",e=>{
+  if(e.pointerType==="touch") return;
+  const a=termAt(e); if(a&&!a.contains(e.relatedTarget)) hideHint();
+});
+document.addEventListener("focusin",e=>{ const a=termAt(e); if(a&&a.matches(":focus-visible")) showHint(a); });
+document.addEventListener("focusout",e=>{ if(termAt(e)) hideHint(); });
+document.addEventListener("click",e=>{
+  const say=e.target.closest&&e.target.closest("[data-say]"), a=termAt(e);
+  if(say) speak(idOf(say),say.dataset.say,say);
+  else if(a){ clearTimeout(openT); showHint(a); countView(); speak(idOf(a),"zh",a); }
+  else hideHint();
+});
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") hideHint(); });
+window.addEventListener("scroll",()=>{ if(anchor) place(); },{passive:true});
+// Width only: on phones the address bar sliding away also fires "resize".
+let rz, lastW=window.innerWidth;
+window.addEventListener("resize",()=>{ if(window.innerWidth===lastW) return; lastW=window.innerWidth; clearTimeout(rz); rz=setTimeout(()=>{ if(GROUPS.length) renderList(); },200); });
+window.addEventListener("storage",e=>{ if(e.key===K_PROG&&GROUPS.length){ prog=read(K_PROG,{}); renderList(); } });
+
+let toastT; function toast(m){ const t=$("#toast"); t.textContent=m; t.style.display="block"; clearTimeout(toastT); toastT=setTimeout(()=>t.style.display="none",3500); }
+
+/* ============================ boot ============================ */
+function start(d){
+  GROUPS=d.groups; BYID={};
+  for(const g of GROUPS) for(const t of g.terms){ indexTerm(t); BYID[t.id]=t; }
+  renderShell(); renderList();
+  if(location.hash){ const s=document.getElementById(location.hash.slice(1)); if(s) s.scrollIntoView(); }
+}
+(async function(){
+  // Lowers the chance of the browser evicting view counts; it may decline.
+  if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().then(g=>console.log("[page] storage.persist() ->",g?"granted":"denied")).catch(()=>{});
+  const d=await loadData();
+  if(d) start(d); else renderImport();
+})();
+</script>
+</body>
+</html>

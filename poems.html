@@ -1433,8 +1433,10 @@ const TTS = ("speechSynthesis" in window);
 let zhVoice=null, ttsId=null;
 function pickVoice(){
   if(!TTS) return;
-  const vs=speechSynthesis.getVoices()||[];
-  zhVoice = vs.find(v=>/^(zh|cmn)/i.test(v.lang)) || vs.find(v=>/chinese|中文|普通话|國語|国语|粤/i.test(v.name)) || null;
+  // Apple's "character" voices are listed first but misread Chinese: use them last.
+  const toy=v=>/^(Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley)\b/i.test(v.name)?1:0;
+  const vs=[...(speechSynthesis.getVoices()||[])].sort((a,b)=>toy(a)-toy(b));
+  zhVoice = vs.find(v=>/^(zh|cmn)[-_](Hans[-_])?CN/i.test(v.lang)) || vs.find(v=>/^(zh|cmn)/i.test(v.lang)) || vs.find(v=>/chinese|中文|普通话|國語|国语|粤/i.test(v.name)) || null;
 }
 if(TTS){ pickVoice(); speechSynthesis.onvoiceschanged=pickVoice; }
 function speakPoem(id, toggle){
